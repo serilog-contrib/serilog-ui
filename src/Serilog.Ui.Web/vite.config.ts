@@ -74,7 +74,8 @@ export default defineConfig((env) => ({
       react({
         jsxImportSource: '@welldone-software/why-did-you-render',
       }),
-    mkcert(),
+    // the tests need no certificate, and getting one calls the GitHub API
+    env.mode !== 'test' && mkcert(),
     env.mode === 'development' &&
       checker({
         typescript: true,

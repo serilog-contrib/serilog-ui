@@ -35,9 +35,7 @@
     <Project Path="tests/Serilog.Ui.PostgreSqlProvider.Tests/Serilog.Ui.PostgreSqlProvider.Tests.csproj" />
     <Project Path="tests/Serilog.Ui.RavenDbProvider.Tests/Serilog.Ui.RavenDbProvider.Tests.csproj" />
     <Project Path="tests/Serilog.Ui.SqliteProvider.Tests/Serilog.Ui.SqliteProvider.Tests.csproj" />
+    <Project Path="tests/Serilog.Ui.Web.Browser.Tests/Serilog.Ui.Web.Browser.Tests.csproj" />
     <Project Path="tests/Serilog.Ui.Web.Tests/Serilog.Ui.Web.Tests.csproj" />
   </Folder>
-  <Project Path="build/_build.csproj">
-    <Build Project="false" />
-  </Project>
 </Solution>

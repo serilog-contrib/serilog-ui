@@ -1,0 +1,1451 @@
+/* the look of docs/superpowers/specs/2026-12-26-razor-ui-mockup.html */
+:root {
+  color-scheme: light dark;
+  --su-band: light-dark(#12305c, #0d2344);
+  --su-band-ink: #f0f5fc;
+  --su-band-muted: #a9bfdf;
+  --su-tile: #ffffff12;
+  --su-bg: light-dark(#e9eef5, #0e131a);
+  --su-surface: light-dark(#fff, #161d27);
+  --su-panel: light-dark(#fff, #1a2330);
+  --su-code: light-dark(#f2f5fa, #10161f);
+  --su-ink: light-dark(#142136, #e4eaf3);
+  --su-muted: light-dark(#55657d, #93a4bc);
+  --su-line: light-dark(#dce4ee, #273447);
+  --su-accent: light-dark(#1b5fd0, #6ea8ff);
+  --su-on-accent: light-dark(#fff, #0b1a33);
+  --su-mark: light-dark(#ffe28a, #6a520c);
+  --su-exception: light-dark(#b3261e, #ff9d94);
+  --su-other: #7a94ba;
+  --su-warning: #cc9210;
+  --su-error: #e4453c;
+  --su-fatal: #b878f0;
+  --su-shadow: 0 1px 2px #0a1a331f;
+  --su-raised: 0 1px 2px #0a1a3326, 0 8px 24px #0a1a3329;
+  --su-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --su-mono: "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Elements are styled in our own parts only: a host can add its own to the body.
+   Without specificity, so that its stylesheet can still change ours. */
+:where(.serilog-ui-header, .serilog-ui-main, #login) {
+  &,
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  [hidden],
+  &[hidden] {
+    display: none !important;
+  }
+
+  button,
+  select,
+  input {
+    color: inherit;
+    font: inherit;
+  }
+
+  button {
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  h2,
+  h3 {
+    margin: 0;
+    color: var(--su-ink);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin: 16px 0 8px;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow: auto;
+    background: var(--su-code);
+    border-radius: 8px;
+    font: 12.5px/1.6 var(--su-mono);
+  }
+
+  mark {
+    background: var(--su-mark);
+    border-radius: 2px;
+    color: var(--su-ink);
+  }
+
+  :focus-visible,
+  label:has(> input[type='radio']:focus-visible) {
+    outline: 2px solid var(--su-accent);
+    outline-offset: 1px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+body.serilog-ui-app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  margin: 0;
+  background: var(--su-bg);
+  color: var(--su-ink);
+  font: 14px/1.45 var(--su-ui);
+}
+
+/* the focus on the band, where the accent colour is hard to see */
+:is(.serilog-ui-header, .levels) :focus-visible,
+.levels label:has(:focus-visible) {
+  outline-color: var(--su-band-ink);
+}
+
+/* the band */
+.serilog-ui-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 26px;
+  min-height: 54px;
+  padding: 0 24px;
+  background: var(--su-band);
+  color: var(--su-band-ink);
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-left: auto;
+  color: var(--su-band-muted);
+}
+
+.actions > :is(button, a) {
+  padding: 5px 0;
+  border-radius: 5px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.actions > :hover {
+  color: var(--su-band-ink);
+}
+
+.live {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px 0 13px;
+  background: var(--su-tile);
+  border-radius: 16px;
+  color: var(--su-band-ink);
+}
+
+.live i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--su-band-muted);
+  border-radius: 50%;
+}
+
+.live[data-state='on'] i {
+  background: #6db4ff;
+  border-color: #6db4ff;
+  box-shadow: 0 0 0 4px #6db4ff33;
+}
+
+.live[data-state='paused'] i {
+  background: var(--su-warning);
+  border-color: var(--su-warning);
+}
+
+.live select {
+  height: 24px;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+}
+
+/* the list of a select does not lie on the band */
+.live option {
+  background: var(--su-surface);
+  color: var(--su-ink);
+}
+
+.serilog-ui-main {
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  /* the details panel makes the fourth column as wide as it is */
+  grid-template-columns: 24px auto minmax(0, 1fr) auto 24px;
+  min-height: 0;
+}
+
+/* the band goes on behind the summary, the levels and the upper half of the search bar */
+.serilog-ui-main::before {
+  grid-area: 1 / 1 / 2 / -1;
+  /* as high as with a summary, so that nothing moves when it arrives */
+  min-height: 104px;
+  background: var(--su-band);
+  content: '';
+}
+
+#summary {
+  grid-area: 1 / 2;
+  min-width: 200px;
+  padding: 8px 28px 34px 0;
+  color: var(--su-band-muted);
+}
+
+#summary b {
+  display: block;
+  color: var(--su-band-ink);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* the levels are on the band and the search bar is below it: both are children of the page grid */
+#filters,
+#filter-form {
+  display: contents;
+}
+
+.levels,
+.ranges {
+  display: flex;
+  align-items: center;
+}
+
+.levels label,
+.ranges label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  color: var(--su-muted);
+  white-space: nowrap;
+}
+
+/* the radio button covers its label */
+.levels input,
+.ranges input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.levels {
+  grid-area: 1 / 3 / 2 / -2;
+  flex-wrap: wrap;
+  align-self: end;
+  gap: 2px 6px;
+  padding-bottom: 32px;
+}
+
+.levels label {
+  gap: 8px;
+  padding: 3px 8px;
+  color: var(--su-band-muted);
+}
+
+.levels i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--su-other);
+}
+
+.levels .Warning i {
+  background: var(--su-warning);
+}
+
+.levels .Error i {
+  background: var(--su-error);
+}
+
+.levels .Fatal i {
+  background: var(--su-fatal);
+}
+
+.levels label:hover {
+  background: var(--su-tile);
+}
+
+.levels label:has(:checked) {
+  background: var(--su-tile);
+  color: var(--su-band-ink);
+  font-weight: 600;
+}
+
+.levels button {
+  margin-left: auto;
+  padding: 3px 0 3px 8px;
+  color: var(--su-band-muted);
+}
+
+.levels button:hover {
+  color: var(--su-band-ink);
+}
+
+/* the search bar */
+.tool,
+#filters > .error-panel {
+  grid-area: 2 / 2 / 3 / -2;
+  margin-top: -23px;
+  background: var(--su-surface);
+  border-radius: 12px;
+  box-shadow: var(--su-raised);
+}
+
+.tool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 40px 0 38px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.search input::placeholder {
+  color: var(--su-muted);
+  opacity: 1;
+}
+
+.search button {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: var(--su-accent);
+}
+
+.search kbd {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  padding: 1px 7px;
+  border: 1px solid var(--su-line);
+  border-radius: 5px;
+  color: var(--su-muted);
+  font: 12px var(--su-mono);
+  pointer-events: none;
+}
+
+.ranges {
+  padding: 3px;
+  background: var(--su-bg);
+  border-radius: 8px;
+}
+
+.ranges label {
+  height: 30px;
+  padding: 0 12px;
+}
+
+.ranges label:hover {
+  color: var(--su-ink);
+}
+
+.ranges label:has(:checked) {
+  background: var(--su-accent);
+  color: var(--su-on-accent);
+  font-weight: 600;
+}
+
+.tool > select,
+.dates input {
+  max-width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  background: var(--su-bg);
+  border: 0;
+  border-radius: 8px;
+}
+
+.tool > select {
+  max-width: 220px;
+}
+
+.dates {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--su-muted);
+}
+
+.dates input {
+  color: var(--su-ink);
+}
+
+.dates p {
+  flex: 1 1 200px;
+  margin: 0;
+  padding-left: 12px;
+}
+
+.dates input:invalid {
+  outline: 2px solid var(--su-error);
+}
+
+#filter-form:not(:has([name='range'][value='custom']:checked)) .dates,
+[data-action='filters'] {
+  display: none;
+}
+
+/* the cards */
+.list,
+#access-denied,
+#logs > .error-panel {
+  background: var(--su-surface);
+  border-radius: 12px;
+  box-shadow: var(--su-shadow);
+}
+
+#logs {
+  grid-area: 5 / 2 / 6 / 4;
+  min-height: 0;
+  padding: 12px 0 20px;
+}
+
+#logs[aria-busy] {
+  opacity: 0.6;
+  /* a fast response must not flash */
+  transition: opacity 0.1s 0.2s;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.rows {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* inside, where it is not cut off */
+.rows:focus-visible {
+  outline-offset: -2px;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font: 13px/1.5 var(--su-mono);
+}
+
+col.time {
+  width: 114px;
+}
+
+.with-dates col.time {
+  width: 174px;
+}
+
+.utc col.time {
+  width: 146px;
+}
+
+.utc .with-dates col.time {
+  width: 206px;
+}
+
+col.level {
+  width: 106px;
+}
+
+.log-table tr {
+  position: relative;
+  border-bottom: 1px solid var(--su-line);
+  cursor: pointer;
+}
+
+.log-table tr:hover {
+  background: var(--su-code);
+}
+
+.log-table td {
+  padding: 8px 0;
+  vertical-align: top;
+}
+
+.log-table td.time {
+  padding-left: 14px;
+  border-left: 4px solid transparent;
+  font-weight: 500;
+}
+
+.log-table td:last-child {
+  position: relative;
+  padding-right: 18px;
+}
+
+.log-table tr.Warning td.time {
+  border-left-color: var(--su-warning);
+}
+
+.log-table tr.Error {
+  background: light-dark(#fff3f1, #2a1a1b);
+}
+
+.log-table tr.Error td.time {
+  border-left-color: var(--su-error);
+}
+
+.log-table tr.Fatal {
+  background: light-dark(#f7f0ff, #231a33);
+}
+
+.log-table tr.Fatal td.time {
+  border-left-color: var(--su-fatal);
+}
+
+/* the log in the details panel: a ring inside the coloured edge, drawn cell by cell */
+.log-table tr[aria-current] td {
+  --su-ring: inset 0 2px var(--su-accent), inset 0 -2px var(--su-accent);
+  box-shadow: var(--su-ring);
+}
+
+.log-table tr[aria-current] td:first-child {
+  box-shadow: var(--su-ring), inset 2px 0 var(--su-accent);
+}
+
+.log-table tr[aria-current] td:last-child {
+  border-radius: 0 6px 6px 0;
+  box-shadow: var(--su-ring), inset -2px 0 var(--su-accent);
+}
+
+.badge {
+  display: inline-block;
+  max-width: 96px;
+  padding: 0 8px;
+  overflow: hidden;
+  background: light-dark(#e8ecf2, #2b3646);
+  border-radius: 5px;
+  color: light-dark(#4c5b70, #b5c2d5);
+  font: 600 12px/20px var(--su-ui);
+  text-overflow: ellipsis;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.badge.Information {
+  background: light-dark(#dff0ff, #12324d);
+  color: light-dark(#0b5394, #9cd0ff);
+}
+
+.badge.Debug {
+  background: light-dark(#d9f1f7, #10394a);
+  color: light-dark(#0b6179, #86dcf2);
+}
+
+.badge.Warning {
+  background: light-dark(#ffedc2, #4a3608);
+  color: light-dark(#7a4d00, #ffd06b);
+}
+
+/* the mockup has #e8483d in the dark theme, where white text has a contrast of 3.9 only */
+.badge.Error {
+  background: #d93a30;
+  color: #fff;
+}
+
+.badge.Fatal {
+  background: light-dark(#7a35c0, #8d47d6);
+  color: #fff;
+}
+
+button.badge:hover {
+  text-decoration: underline;
+}
+
+.message {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.exception-line {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--su-exception);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Fatal .exception-line {
+  color: light-dark(#6a28ad, #cfa4ff);
+}
+
+/* the additional columns of a table */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 2px;
+  color: var(--su-muted);
+}
+
+.column {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column b {
+  font-weight: 600;
+}
+
+/* the whole row can be clicked: the button is for the keyboard and shows up with the pointer */
+.open-details {
+  position: absolute;
+  top: 6px;
+  right: 2px;
+  width: 16px;
+  height: 24px;
+  border-radius: 5px;
+  color: var(--su-accent);
+  font: 600 16px/24px var(--su-ui);
+  opacity: 0;
+}
+
+tr:hover .open-details,
+.open-details:focus-visible {
+  opacity: 1;
+}
+
+.paging {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px 14px;
+  color: var(--su-muted);
+}
+
+.paging ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin: 0 auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paging a,
+.paging li[aria-hidden] {
+  display: block;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 7px;
+  color: inherit;
+  line-height: 30px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.paging a:hover {
+  background: var(--su-bg);
+}
+
+.paging a[aria-current] {
+  background: var(--su-accent);
+  color: var(--su-on-accent);
+  font-weight: 600;
+}
+
+.paging input,
+.paging select {
+  height: 30px;
+  padding: 0 8px;
+  background: var(--su-bg);
+  border: 0;
+  border-radius: 7px;
+}
+
+.paging input {
+  width: 56px;
+  text-align: center;
+}
+
+/* messages */
+.no-logs,
+#access-denied {
+  padding: 48px 24px;
+  color: var(--su-muted);
+  text-align: center;
+}
+
+.no-logs p {
+  margin: 4px 0 0;
+}
+
+#access-denied {
+  grid-area: 4 / 2 / 5 / -2;
+  margin-top: 12px;
+  color: var(--su-ink);
+}
+
+.error-panel {
+  max-height: 100%;
+  padding: 14px 18px;
+  overflow: auto;
+  border-left: 4px solid var(--su-error);
+  overflow-wrap: anywhere;
+}
+
+.error-panel p {
+  margin: 6px 0 0;
+}
+
+.error-panel pre {
+  margin: 12px 0 0;
+}
+
+.error-panel .trace-id {
+  color: var(--su-muted);
+}
+
+.warning {
+  padding: 10px 14px;
+  background: light-dark(#ffedc2, #4a3608);
+  border-radius: 8px;
+  color: light-dark(#7a4d00, #ffd06b);
+}
+
+.warning h2 {
+  color: inherit;
+  font-size: 14px;
+}
+
+#notifications {
+  grid-area: 3 / 2 / 4 / -2;
+}
+
+#notifications .warning {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+#notifications p {
+  grid-row: 2;
+  margin: 0;
+}
+
+#notifications button {
+  grid-area: 1 / 2 / 3 / 3;
+  padding: 6px 0;
+  font-weight: 600;
+}
+
+/* the login */
+#login {
+  width: min(420px, calc(100vw - 20px));
+  padding: 20px 24px;
+  background: var(--su-surface);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 16px 48px #0a1a3366;
+  color: var(--su-ink);
+}
+
+#login::backdrop {
+  background: #0a1a3380;
+}
+
+#login .warning {
+  margin: 14px 0 0;
+}
+
+#login .login-error {
+  margin: 12px 0 0;
+  color: var(--su-exception);
+  font-weight: 600;
+}
+
+#login .login-error:empty {
+  display: none;
+}
+
+#login label {
+  display: block;
+  margin: 12px 0 4px;
+  color: var(--su-muted);
+}
+
+#login input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--su-bg);
+  border: 0;
+  border-radius: 8px;
+}
+
+#login input:disabled {
+  color: var(--su-muted);
+}
+
+#login .buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+#login .buttons button {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--su-bg);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+#login .buttons [type='submit'] {
+  background: var(--su-accent);
+  color: var(--su-on-accent);
+}
+
+/* the details panel: beside the list, or over the whole page when it is modal */
+#details {
+  /* the head is as coloured as the badge of the level */
+  --su-head: light-dark(#e8ecf2, #2b3646);
+  --su-head-ink: light-dark(#4c5b70, #b5c2d5);
+  position: static;
+  grid-area: 5 / 4;
+  width: clamp(340px, 34vw, 430px);
+  height: auto;
+  max-height: none;
+  margin: 12px 0 20px 14px;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--su-panel);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--su-shadow);
+  color: var(--su-ink);
+}
+
+#details:not([open]) {
+  display: none;
+}
+
+#details:modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+}
+
+:root:has(#details:modal) {
+  overflow: hidden;
+}
+
+#details.Information {
+  --su-head: light-dark(#dff0ff, #12324d);
+  --su-head-ink: light-dark(#0b5394, #9cd0ff);
+}
+
+#details.Debug {
+  --su-head: light-dark(#d9f1f7, #10394a);
+  --su-head-ink: light-dark(#0b6179, #86dcf2);
+}
+
+#details.Warning {
+  --su-head: light-dark(#ffedc2, #4a3608);
+  --su-head-ink: light-dark(#7a4d00, #ffd06b);
+}
+
+#details.Error {
+  --su-head: light-dark(#d93a30, #7d231d);
+  --su-head-ink: #fff;
+}
+
+#details.Fatal {
+  --su-head: light-dark(#7a35c0, #4f2480);
+  --su-head-ink: #fff;
+}
+
+.details-bar,
+.details-summary {
+  background: var(--su-head);
+  color: var(--su-head-ink);
+}
+
+.details-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 12px 18px 6px;
+}
+
+.details-bar h2 {
+  margin-right: auto;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.details-bar button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 7px;
+}
+
+.details-bar button:hover:enabled {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.details-bar button:disabled {
+  cursor: default;
+}
+
+.details-bar button:disabled svg {
+  opacity: 0.4;
+}
+
+.details-bar :focus-visible {
+  outline-color: currentColor;
+}
+
+/* the title only has the focus so that reading and tabbing go on from there */
+#details-title:focus-visible {
+  outline: none;
+}
+
+.details-summary {
+  padding: 0 18px 16px;
+}
+
+.details-summary time {
+  display: block;
+  margin-bottom: 4px;
+  font: 13px var(--su-mono);
+}
+
+.details-summary p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 14px/1.5 var(--su-mono);
+  white-space: pre-wrap;
+}
+
+/* the soft colours are for the head as a whole: the message is text like any other */
+#details:not(.Error, .Fatal) .details-summary p {
+  color: var(--su-ink);
+}
+
+.details-body {
+  padding: 0 18px 16px;
+}
+
+.details-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 16px 0 8px;
+}
+
+.details-heading h3 {
+  margin: 0;
+}
+
+.details-body button {
+  border-radius: 3px;
+  color: var(--su-accent);
+  font-size: 13px;
+  font-weight: 600;
+  outline-offset: 2px;
+}
+
+.details-body button:hover {
+  text-decoration: underline;
+}
+
+.exception-summary {
+  margin: 0 0 8px;
+  color: var(--su-exception);
+  font: 13px/1.5 var(--su-mono);
+  overflow-wrap: anywhere;
+}
+
+.details-body pre {
+  max-height: min(60dvh, 480px);
+}
+
+.details-body dl {
+  margin: 0;
+  font: 13px/1.5 var(--su-mono);
+}
+
+.details-body dl > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--su-line);
+}
+
+.details-body dt {
+  color: var(--su-muted);
+  overflow-wrap: anywhere;
+}
+
+.details-body dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details-body dd > [data-copy-source] {
+  white-space: pre-wrap;
+}
+
+/* the button of a value shows up with the pointer or the keyboard; without a pointer that hovers it has its own place */
+.details-body dd > button {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  padding-left: 8px;
+  background: var(--su-panel);
+  font-family: var(--su-ui);
+  opacity: 0;
+}
+
+.details-body dl > div:hover dd > button,
+.details-body dd > button:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .details-body dl > div {
+    padding-right: 48px;
+  }
+
+  .details-body dd > button {
+    opacity: 1;
+  }
+}
+
+/* a nested value opens below its name, in the full width */
+.details-body .nested dt {
+  grid-area: 1 / 1;
+}
+
+.details-body .nested dd {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+.details-body summary {
+  margin-left: 134px;
+  overflow: hidden;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details-body [open] > summary {
+  margin-bottom: 6px;
+}
+
+.tok-exception,
+.tok-string {
+  color: var(--su-exception);
+}
+
+.tok-exception {
+  font-weight: 600;
+}
+
+.tok-name,
+.tok-method {
+  color: var(--su-accent);
+}
+
+.tok-number,
+.tok-keyword {
+  color: light-dark(#6a28ad, #cfa4ff);
+}
+
+.tok-punctuation {
+  color: var(--su-muted);
+}
+
+/* the search field gets a line of its own */
+@media (max-width: 1040px) {
+  .search {
+    flex-basis: 100%;
+  }
+}
+
+/* small screens: a log is a block, and the filters are behind a button */
+@media (max-width: 760px) {
+  .serilog-ui-header {
+    gap: 4px 12px;
+    min-height: 48px;
+    padding: 6px 14px;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  .live {
+    padding: 0 4px 0 11px;
+  }
+
+  /* the choice is seen anyway */
+  [data-action='theme'] span {
+    display: none;
+  }
+
+  .actions .home {
+    display: none;
+  }
+
+  .serilog-ui-main {
+    grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1fr) auto 10px;
+  }
+
+  .serilog-ui-main::before {
+    min-height: 67px;
+  }
+
+  #summary {
+    grid-column: 2 / 4;
+    padding: 4px 4px 32px;
+  }
+
+  #summary [data-summary] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: baseline;
+  }
+
+  #summary b {
+    font-size: 28px;
+  }
+
+  /* one card: the levels come after the search field */
+  #filter-form {
+    grid-area: 2 / 2 / 3 / -2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: -23px;
+    padding: 6px;
+    background: var(--su-surface);
+    border-radius: 12px;
+    box-shadow: var(--su-raised);
+    reading-flow: flex-visual;
+  }
+
+  .tool {
+    display: contents;
+  }
+
+  .search,
+  [data-action='filters'] {
+    order: -1;
+  }
+
+  .search {
+    flex: 1 1 0;
+  }
+
+  .search input {
+    padding-right: 8px;
+  }
+
+  .search kbd {
+    display: none;
+  }
+
+  [data-action='filters'] {
+    display: block;
+    height: 36px;
+    padding: 0 13px;
+    background: var(--su-accent);
+    border-radius: 8px;
+    color: var(--su-on-accent);
+    font-weight: 600;
+  }
+
+  #filter-form:has([data-action='filters'][aria-expanded='false']) :is(.levels, .ranges, .tool > select, .dates) {
+    display: none;
+  }
+
+  .levels,
+  .ranges {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-self: auto;
+    gap: 2px;
+    padding: 3px;
+    background: var(--su-bg);
+    border-radius: 8px;
+  }
+
+  .levels label,
+  .ranges label {
+    height: 34px;
+    padding: 0 10px;
+    color: var(--su-muted);
+  }
+
+  .levels label:has(:checked),
+  .ranges label:has(:checked) {
+    background: var(--su-accent);
+    color: var(--su-on-accent);
+  }
+
+  .levels button {
+    height: 34px;
+    padding: 0 10px;
+    color: var(--su-accent);
+    font-weight: 600;
+  }
+
+  .levels :focus-visible,
+  .levels label:has(:focus-visible) {
+    outline-color: var(--su-accent);
+  }
+
+  .tool > select {
+    flex: 1 1 0;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .dates {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 0 4px;
+  }
+
+  .dates p {
+    grid-column: 1 / -1;
+    padding: 4px 0;
+  }
+
+  .dates p:empty {
+    padding: 0;
+  }
+
+  /* 16px keeps iOS from zooming into a focused field */
+  :where(.serilog-ui-header, .serilog-ui-main, #login) :is(input, select) {
+    font-size: 16px !important;
+  }
+
+  #logs {
+    padding-bottom: 10px;
+  }
+
+  .log-table,
+  .log-table tbody {
+    display: block;
+  }
+
+  .log-table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 10px;
+    padding: 9px 12px 9px 10px;
+    border-left: 4px solid transparent;
+  }
+
+  .log-table tr.Warning {
+    border-left-color: var(--su-warning);
+  }
+
+  .log-table tr.Error {
+    border-left-color: var(--su-error);
+  }
+
+  .log-table tr.Fatal {
+    border-left-color: var(--su-fatal);
+  }
+
+  .log-table td,
+  .log-table td.time,
+  .log-table td:last-child {
+    padding: 0;
+    border: 0;
+  }
+
+  .log-table tr[aria-current] {
+    border-radius: 0 6px 6px 0;
+    box-shadow: inset 0 0 0 2px var(--su-accent);
+  }
+
+  .log-table tr[aria-current] td:nth-child(n) {
+    box-shadow: none;
+  }
+
+  .log-table td.level {
+    grid-area: 1 / 1;
+  }
+
+  .log-table td.time {
+    grid-area: 1 / 2;
+    justify-self: end;
+    color: var(--su-muted);
+  }
+
+  .log-table td:last-child {
+    position: static;
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .open-details {
+    top: auto;
+    right: 0;
+    bottom: 6px;
+  }
+}
+
+/* the list scrolls by itself only where there is room for it */
+@media (max-width: 760px), (max-height: 560px) {
+  body.serilog-ui-app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .list {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .rows {
+    overflow: visible;
+  }
+}
+
+/* the chosen option is told by its background only, which these colours replace */
+@media (forced-colors: active) {
+  :is(.levels, .ranges) label:has(:checked),
+  .paging a[aria-current] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .levels i {
+    forced-color-adjust: none;
+  }
+
+  #details {
+    border: 1px solid;
+  }
+
+  /* shadows are not painted */
+  .log-table tr[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #logs[aria-busy] {
+    transition: none;
+  }
+}

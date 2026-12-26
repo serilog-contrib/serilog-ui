@@ -4,6 +4,8 @@
 		<AssemblyName>Serilog.Ui.Web.Tests</AssemblyName>
 		<RootNamespace>Serilog.Ui.Web.Tests</RootNamespace>
 		<GenerateProgramFile>false</GenerateProgramFile>
+		<!-- UseRazorUi() is experimental; the tests opt in on purpose -->
+		<NoWarn>$(NoWarn);SERILOGUI001</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

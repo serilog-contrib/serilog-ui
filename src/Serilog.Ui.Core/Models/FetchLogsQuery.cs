@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Ardalis.GuardClauses;
 using Microsoft.Extensions.Primitives;
 
 namespace Serilog.Ui.Core.Models;
@@ -84,6 +85,48 @@ public class FetchLogsQuery
     {
         StartDate = StartDate?.ToLocalTime();
         EndDate = EndDate?.ToLocalTime();
+    }
+
+    /// <summary>
+    /// Create a query from typed values.
+    /// </summary>
+    /// <param name="page">The one-based page number.</param>
+    /// <param name="count">The number of items per page.</param>
+    /// <param name="databaseKey">The database key.</param>
+    /// <param name="level">The log level.</param>
+    /// <param name="search">The search criteria.</param>
+    /// <param name="startDate">The start date.</param>
+    /// <param name="endDate">The end date.</param>
+    /// <param name="sortOn">The property to sort on.</param>
+    /// <param name="sortBy">The sort direction.</param>
+    /// <returns>The query instance.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">page or count is lower than one.</exception>
+    public static FetchLogsQuery Create(
+        int page = 1,
+        int count = 10,
+        string? databaseKey = null,
+        string? level = null,
+        string? search = null,
+        DateTime? startDate = null,
+        DateTime? endDate = null,
+        SearchOptions.SortProperty sortOn = SearchOptions.SortProperty.Timestamp,
+        SearchOptions.SortDirection sortBy = SearchOptions.SortDirection.Desc)
+    {
+        Guard.Against.OutOfRange(page, nameof(page), 1, int.MaxValue);
+        Guard.Against.OutOfRange(count, nameof(count), 1, int.MaxValue);
+
+        return new FetchLogsQuery
+        {
+            Count = count,
+            DatabaseKey = databaseKey,
+            EndDate = endDate,
+            Level = level,
+            Page = page,
+            SearchCriteria = search,
+            SortBy = sortBy,
+            SortOn = sortOn,
+            StartDate = startDate
+        };
     }
 
     /// <summary>

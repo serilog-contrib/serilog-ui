@@ -1,0 +1,316 @@
+name: CI
+
+# Tests the packages that a change touches. After a merge, it also publishes those of them whose <Version> is not on
+# NuGet yet. docs/releasing.md explains how to release a package. The packages are listed in .github/packages.json.
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+      - 'release/**'
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to test, and to publish if its version is not on NuGet yet
+        type: choice
+        default: all
+        options:
+          - all
+          - Serilog.UI
+          - Serilog.UI.ElasticSearchProvider
+          - Serilog.UI.MongoDbProvider
+          - Serilog.UI.MsSqlServerProvider
+          - Serilog.UI.MySqlProvider
+          - Serilog.UI.PostgreSqlProvider
+          - Serilog.UI.RavenDbProvider
+          - Serilog.UI.SqliteProvider
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push replaces the run of a pull request. Every other run gets a group of its own: GitHub cancels a queued
+  # run when a newer one joins its group, and the packages of that run would never be published.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      test: ${{ steps.plan.outputs.test }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Find the packages to test and to publish
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          set -euo pipefail
+
+          all=$(jq -c . .github/packages.json)
+          files=''
+          everything=false
+
+          if [ "$EVENT" = workflow_dispatch ]; then
+            [ "$PACKAGE" = all ] && everything=true
+          elif [ "$EVENT" = pull_request ]; then
+            # HEAD is the merge commit of the pull request, so its first parent is the target branch
+            files=$(git diff --no-renames --name-only HEAD^1 HEAD)
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            files=$(git diff --no-renames --name-only "$BEFORE" HEAD)
+          else
+            # a new branch has nothing to compare with
+            everything=true
+          fi
+
+          # files that are part of every package or of every test
+          shared='^(\.github/(packages\.json|workflows/ci\.yml)|Directory\.Build\.props|README_Nuget\.md|LICENSE|assets/icon\.png|src/Serilog\.Ui\.Core/.*|tests/Directory\.Build\.props|tests/Serilog\.Ui\.Common\.Tests/.*)$'
+          if grep -qE "$shared" <<< "$files"; then everything=true; fi
+
+          test=$(jq -c --arg files "$files" --arg package "$PACKAGE" --argjson everything "$everything" '
+            ($files | split("\n")) as $files
+            | map(select(
+                $everything
+                or .id == $package
+                or ([.project, .tests[]] | any(. as $folder | $files | any(startswith($folder + "/"))))))' <<< "$all")
+
+          version_of() { sed -nE 's:.*<Version>(.+)</Version>.*:\1:p' "$1"/*.csproj; }
+
+          on_nuget() {
+            local id=${1,,} version=${2,,} status
+            status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 "https://api.nuget.org/v3-flatcontainer/$id/$version/$id.nuspec")
+            case "$status" in
+              200) return 0 ;;
+              404) return 1 ;;
+              *) echo "::error::NuGet answered $status for $1 $2"; exit 1 ;;
+            esac
+          }
+
+          publish='[]'
+          while read -r id project; do
+            version=$(version_of "$project")
+            touched=$(jq --arg id "$id" 'any(.id == $id)' <<< "$test")
+            if on_nuget "$id" "$version"; then
+              if [ "$touched" = true ]; then
+                echo "- $id: $version is on NuGet, so there is nothing to publish." >> "$GITHUB_STEP_SUMMARY"
+              fi
+            elif [ "$touched" = true ]; then
+              publish=$(jq -c --arg id "$id" --arg version "$version" --argjson all "$all" \
+                '. + [($all[] | select(.id == $id)) + {version: $version}]' <<< "$publish")
+              echo "- $id: $version is not on NuGet. **It is published after the merge.**" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- $id: $version is not on NuGet, but this run does not touch it. Run this workflow by hand to publish it." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done < <(jq -r '.[] | "\(.id) \(.project)"' <<< "$all")
+
+          if jq -e 'any(.id == "Serilog.UI")' <<< "$publish" > /dev/null; then
+            # Serilog.UI contains the core that every provider runs on, and an earlier run may have failed on it.
+            test=$all
+          elif [ "$publish" != '[]' ]; then
+            # A provider depends on the version of Serilog.UI in this commit, so that version has to exist on NuGet,
+            # and it has to contain the same core. A pull request only gets a warning, so that its tests still run.
+            problem() {
+              if [ "$EVENT" = pull_request ]; then echo "::warning::$1"; else echo "::error::$1"; exit 1; fi
+            }
+            ui=$(version_of src/Serilog.Ui.Web)
+            if ! on_nuget Serilog.UI "$ui"; then
+              problem "Publish Serilog.UI $ui first: the providers depend on it"
+            elif ! git rev-parse -q --verify "refs/tags/v$ui" > /dev/null; then
+              problem "The tag v$ui is missing, so the core in Serilog.UI $ui cannot be compared with this commit"
+            elif ! git diff --quiet "v$ui" HEAD -- src/Serilog.Ui.Core; then
+              problem "Serilog.Ui.Core has changed since Serilog.UI $ui: raise the version of Serilog.UI too"
+            fi
+          fi
+
+          build=false
+          if [ "$everything" = true ] || [ "$test" != '[]' ] || grep -qE '^(samples/|Serilog\.Ui\.slnx$)' <<< "$files"; then
+            build=true
+          fi
+
+          {
+            echo "build=$build"
+            echo "test=$test"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      # everything, the samples too
+      - run: dotnet build Serilog.Ui.slnx -c Release
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.test != '[]'
+    name: test ${{ matrix.package.id }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.test) }}
+    env:
+      IS_UI: ${{ matrix.package.id == 'Serilog.UI' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      # the tests start Elasticsearch on this machine; the tests of the other databases use Docker
+      - uses: actions/setup-java@v6
+        if: matrix.package.id == 'Serilog.UI.ElasticSearchProvider'
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: actions/setup-node@v7
+        if: env.IS_UI == 'true'
+        with:
+          node-version: '24.x'
+      - name: Build and test the React UI
+        if: env.IS_UI == 'true'
+        working-directory: src/Serilog.Ui.Web
+        run: |
+          corepack enable
+          yarn install --immutable
+          yarn build
+          yarn vitest run
+
+      - name: Build
+        run: |
+          for project in $TESTS; do dotnet build "$project" -c Release; done
+        env:
+          TESTS: ${{ join(matrix.package.tests, ' ') }}
+      - name: Install the browser
+        if: env.IS_UI == 'true'
+        run: pwsh tests/Serilog.Ui.Web.Browser.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+      - name: Test
+        run: |
+          failed=0
+          for project in $TESTS; do dotnet test "$project" -c Release --no-build --logger trx || failed=1; done
+          exit $failed
+        env:
+          TESTS: ${{ join(matrix.package.tests, ' ') }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results-${{ matrix.package.id }}
+          path: '**/*.trx'
+          if-no-files-found: ignore
+
+  pack:
+    needs: [plan, build, test]
+    if: needs.plan.outputs.publish != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+      # Serilog.UI contains the built React UI
+      - name: Build the React UI
+        working-directory: src/Serilog.Ui.Web
+        run: |
+          corepack enable
+          yarn install --immutable
+          yarn build
+          test -f wwwroot/dist/index.html
+      # NU5104: a stable package must not depend on a preview
+      - name: Pack
+        run: |
+          jq -r '.[].project' <<< "$PUBLISH" | while read -r project; do
+            dotnet pack "$project" -c Release -o packages -warnaserror:NU5104 < /dev/null
+          done
+        env:
+          PUBLISH: ${{ needs.plan.outputs.publish }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: packages/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: [plan, pack]
+    if: github.repository == 'serilog-contrib/serilog-ui' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: ubuntu-latest
+    # The trusted publishing policy on nuget.org names this environment and this workflow file.
+    environment: nuget
+    permissions:
+      contents: write # tags and GitHub releases
+      id-token: write # trusted publishing
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PUBLISH: ${{ needs.plan.outputs.publish }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - name: Get a NuGet key that is valid for one hour
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      # One package after the other, each with its tag, so that a failure leaves no published package without a tag.
+      # Serilog.UI is the first in the list, because the providers depend on it.
+      - name: Publish each package, with a tag and a GitHub release
+        run: |
+          set -euo pipefail
+
+          # the releases with the same suffix, oldest first; ~ sorts a preview before its stable version
+          versions() {
+            grep -E "^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|preview|rc)[.0-9]*)?$1$" \
+              | sed -E "s/$1$//; s/-/~/" | sort -V | sed -E "s/~/-/; s/$/$1/"
+          }
+
+          tags=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.draft | not) | .tag_name')
+
+          while read -r id version suffix; do
+            tag="v$version$suffix"
+            if grep -qxF -- "$tag" <<< "$tags"; then
+              commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+              if [ "$commit" = "$GITHUB_SHA" ]; then continue; fi
+              echo "::error::$id $version was already released from $commit. Raise the version to release this commit."
+              exit 1
+            fi
+
+            dotnet nuget push "packages/$id.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate < /dev/null
+
+            options=()
+            if [[ "$version" == *-* ]]; then options+=(--prerelease); fi
+            # only a stable Serilog.UI from master is the latest release of the repository
+            if [ "$id" = Serilog.UI ] && [[ "$version" != *-* ]] && [ "$GITHUB_REF" = refs/heads/master ]; then
+              options+=(--latest)
+            else
+              options+=(--latest=false)
+            fi
+            previous=$(printf '%s\n' "$tags" "$tag" | versions "$suffix" | grep -xF -B1 -- "$tag" | head -n1)
+            if [ "$previous" != "$tag" ]; then options+=(--notes-start-tag "$previous"); fi
+
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$id $version" --generate-notes "${options[@]}" < /dev/null
+          done < <(jq -r '.[] | "\(.id) \(.version) \(.tagSuffix)"' <<< "$PUBLISH")
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}

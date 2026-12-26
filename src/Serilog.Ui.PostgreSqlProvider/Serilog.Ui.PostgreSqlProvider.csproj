@@ -4,7 +4,7 @@
 		<PackageId>Serilog.UI.PostgreSqlProvider</PackageId>
 		<TargetFrameworks>net10.0;net11.0</TargetFrameworks>
 		<LangVersion>latest</LangVersion>
-		<Version>5.0.0</Version>
+		<Version>5.1.0-preview.1</Version>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<Description>PostgreSQL data provider for Serilog UI.</Description>
 		<PackageTags>serilog serilog-ui serilog.sinks.postgresql postgresql</PackageTags>
@@ -16,7 +16,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj" />
+		<ProjectReference Include="..\Serilog.Ui.Web\Serilog.Ui.Web.csproj" />
+		<!-- Serilog.UI contains this assembly: it must not become a dependency of the package -->
+		<ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj" PrivateAssets="all" />
 		<InternalsVisibleTo Include="Postgres.Tests" />
 	</ItemGroup>
 </Project>

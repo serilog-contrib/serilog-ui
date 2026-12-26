@@ -23,9 +23,20 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseSerilogUi(options => options
-    .WithRoutePrefix("my-test")
-    .HideSerilogUiBrand());
+var useRazorUi = builder.Configuration.GetValue<bool>("SerilogUi:UseRazorUi");
+app.UseSerilogUi(options =>
+{
+    options
+        .WithRoutePrefix("my-test")
+        .HideSerilogUiBrand();
+
+    if (useRazorUi)
+    {
+#pragma warning disable SERILOGUI001 // the Razor UI is experimental
+        options.UseRazorUi();
+#pragma warning restore SERILOGUI001
+    }
+});
 
 var summaries = new[]
 {

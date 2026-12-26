@@ -45,6 +45,12 @@ public static class ServiceCollectionExtensions
             sp.GetRequiredService<SerilogUiEndpoints>(),
             sp.GetRequiredService<IAuthorizationFilterService>()));
 
+        services.AddScoped<SerilogUiFragments>();
+        services.AddScoped<ISerilogUiFragments>(sp => new SerilogUiFragmentsDecorator(
+            sp.GetRequiredService<IHttpContextAccessor>(),
+            sp.GetRequiredService<SerilogUiFragments>(),
+            sp.GetRequiredService<IAuthorizationFilterService>()));
+
         services.AddScoped<SerilogUiAppRoutes>();
         services.AddScoped<ISerilogUiAppRoutes>(sp => new SerilogUiAppRoutesDecorator(
             sp.GetRequiredService<IHttpContextAccessor>(),

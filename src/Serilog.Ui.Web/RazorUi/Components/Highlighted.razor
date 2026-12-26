@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Components
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+@* the markup stays on one line: line breaks in a message are shown *@
+@foreach (var (text, match) in TextHighlighter.Split(Text, Search)){if (match){<mark>@text</mark>}else{@text}}
+
+@code {
+    /// <summary>
+    /// The text to show, not HTML encoded.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = null!;
+
+    /// <summary>
+    /// The search text to mark.
+    /// </summary>
+    [Parameter]
+    public string? Search { get; set; }
+}
