@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Serilog UI mockup 2</title>
+<style>
+:root{color-scheme:light dark;--band:light-dark(#12305c,#0d2344);--band-ink:#f0f5fc;--band-muted:#a9bfdf;--band-line:#ffffff1f;--tile:#ffffff12;
+--bg:light-dark(#e9eef5,#0e131a);--surface:light-dark(#fff,#161d27);--panel:light-dark(#fff,#1a2330);--code:light-dark(#f2f5fa,#10161f);
+--ink:light-dark(#142136,#e4eaf3);--muted:light-dark(#55657d,#93a4bc);--line:light-dark(#dce4ee,#273447);--accent:light-dark(#1b5fd0,#6ea8ff);--on-accent:light-dark(#fff,#0b1a33);--mark:light-dark(#ffe28a,#6a520c);
+--o:#7a94ba;--warning:#cc9210;--error:#e4453c;--fatal:#b878f0;
+--ui:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.lv{--b:light-dark(#dff0ff,#12324d);--f:light-dark(#0b5394,#9cd0ff)}.lv.Debug{--b:light-dark(#d9f1f7,#10394a);--f:light-dark(#0b6179,#86dcf2)}.lv.Verbose{--b:light-dark(#e8ecf2,#2b3646);--f:light-dark(#4c5b70,#b5c2d5)}.lv.Warning{--b:light-dark(#ffedc2,#4a3608);--f:light-dark(#7a4d00,#ffd06b)}.lv.Error{--b:light-dark(#d93a30,#e8483d);--f:#fff}.lv.Fatal{--b:light-dark(#7a35c0,#8d47d6);--f:#fff}
+.lv{display:inline-block;background:var(--b);color:var(--f);font:600 12px/20px var(--ui);padding:0 8px;border-radius:5px;justify-self:start;align-self:start}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+.band{background:var(--band);color:var(--band-ink);padding:0 24px 34px}
+header{display:flex;align-items:center;gap:26px;height:54px}.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:16px}
+nav{display:flex;gap:4px}nav a{color:var(--band-muted);padding:5px 12px;border-radius:7px}nav a[aria-current]{background:var(--tile);color:var(--band-ink);font-weight:600}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--band-muted)}.live{display:flex;gap:8px;align-items:center;background:var(--tile);color:var(--band-ink);border-radius:16px;padding:5px 13px}.live i{width:8px;height:8px;border-radius:50%;background:#6db4ff;box-shadow:0 0 0 4px #6db4ff33}
+.act{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-top:8px}
+.tot>b{display:block;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.02em}.tot>span{color:var(--band-muted)}
+.lvls{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;margin:12px 0 0 -8px}.lvls button{display:flex;gap:8px;align-items:center;padding:3px 8px;border-radius:6px;color:var(--band-muted);text-align:left}.lvls i{width:9px;height:9px;border-radius:2px;background:var(--c)}.lvls b{margin-left:auto;color:var(--band-ink);font-weight:600;font-variant-numeric:tabular-nums}.lvls button:hover{background:var(--tile)}
+.chart{position:relative;height:150px}.chart svg{width:100%;height:100%;display:block;overflow:visible}
+.ax{position:absolute;font-size:12px;color:var(--band-muted);font-variant-numeric:tabular-nums}
+.body{display:grid;grid-template-rows:auto 1fr;min-height:0;padding:0 24px 20px;margin-top:-23px;gap:12px}
+.tool{display:flex;gap:6px;align-items:center;background:var(--surface);border-radius:12px;padding:6px;box-shadow:0 1px 2px #0a1a3326,0 8px 24px #0a1a3329}
+.search{flex:1;position:relative;min-width:0}.search input{width:100%;height:36px;border:0;background:none;padding:0 40px 0 38px;font-size:15px;outline:0}.search svg{position:absolute;left:12px;top:10px;color:var(--accent)}kbd{position:absolute;right:8px;top:7px;font:12px var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--muted)}
+.seg{display:flex;background:var(--bg);border-radius:8px;padding:3px}.seg button{height:30px;padding:0 12px;border-radius:6px;color:var(--muted);white-space:nowrap}.seg [aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.sel{height:36px;border:0;border-radius:8px;background:var(--bg);padding:0 10px}.fl{display:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:14px;min-height:0}
+.list,aside{background:var(--surface);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px #0a1a331f}
+.list{display:flex;flex-direction:column}
+.log{display:grid;grid-template-columns:88px 96px minmax(0,1fr);gap:2px 10px;padding:8px 18px 8px 14px;border-left:4px solid transparent;border-bottom:1px solid var(--line);font:13px/1.5 var(--mono);text-align:left}
+.log:hover{background:var(--code)}.log.Error{border-left-color:var(--error);background:light-dark(#fff3f1,#2a1a1b)}.log.Fatal{border-left-color:var(--fatal);background:light-dark(#f7f0ff,#231a33)}.log.Warning{border-left-color:var(--warning)}
+.log[aria-current]{box-shadow:inset 0 0 0 2px var(--accent);border-radius:0 6px 6px 0}
+.t{font-weight:500}.m{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}.x{grid-column:3;color:light-dark(#b3261e,#ff9d94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.Fatal .x{color:light-dark(#6a28ad,#cfa4ff)}mark{background:var(--mark);color:inherit;border-radius:2px}
+.pg{margin-top:auto;display:flex;gap:4px;align-items:center;padding:8px 14px;color:var(--muted)}.pg button{min-width:30px;height:30px;border-radius:7px}.pg [aria-current]{background:var(--accent);color:var(--on-accent);font-weight:600}.pg .w{margin-left:auto}
+aside{overflow:auto;background:var(--panel)}.top{background:light-dark(#d93a30,#7d231d);color:#fff;padding:12px 18px 16px}.top div{display:flex;align-items:center;gap:2px}.top div b{font-size:16px;margin-right:auto}.top button{width:30px;height:30px;border-radius:7px;font-size:16px;background:#ffffff1f;margin-left:4px}.top time{font:13px var(--mono);display:block;margin:6px 0 4px;color:#ffffffd9}.top p{margin:0;font:14px/1.5 var(--mono)}
+.sec{padding:0 18px}h2{font-size:14px;font-weight:650;margin:16px 0 8px;display:flex;justify-content:space-between}h2 button{color:var(--accent);padding:0;font-size:13px;font-weight:600}
+pre{margin:0;font:12.5px/1.6 var(--mono);background:var(--code);border-radius:8px;padding:10px 12px;overflow:auto}pre b{color:light-dark(#b3261e,#ff9d94);font-weight:600}pre i{color:var(--accent);font-style:normal}
+.cid{display:flex;align-items:center;justify-content:space-between;gap:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:8px;padding:9px 9px 9px 12px;margin-top:14px}.cid span{color:var(--muted);font-size:12.5px;display:block}.cid code{font:13px var(--mono)}.cid button{background:var(--accent);color:var(--on-accent);border-radius:7px;padding:6px 12px;font-weight:600;white-space:nowrap}
+dl{margin:0;font:13px/1.5 var(--mono)}dl div{display:grid;grid-template-columns:124px 1fr;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:760px){.band{padding:0 14px 32px}header{height:48px}nav,.r .h{display:none}.act{grid-template-columns:1fr;gap:10px}.tot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tot>b{font-size:28px}.lvls{display:none}.chart{height:76px}.ax.y{display:none}.body{padding:0 10px 10px}.seg,.sel,kbd{display:none}.fl{display:block;background:var(--accent);color:var(--on-accent);height:36px;border-radius:8px;padding:0 13px;font-weight:600}main{grid-template-columns:1fr}aside{display:none}.log{grid-template-columns:auto 1fr;padding:9px 12px 9px 10px}.log .lv{grid-area:1/1}.log .t{grid-area:1/2;justify-self:end;color:var(--muted)}.m,.x{grid-column:1/-1}.list{overflow:auto}}
+</style></head><body>
+<section class="band"><header><div class="brand"><svg width="22" height="20" viewBox="0 0 20 18" aria-hidden="true"><rect y="1" width="20" height="3.4" rx="1" fill="#6db4ff"/><rect y="7.3" width="13.5" height="3.4" rx="1" fill="#f0b429"/><rect y="13.6" width="16.5" height="3.4" rx="1" fill="#ff6b60"/></svg>Serilog UI</div><nav><a aria-current="page">Logs</a><a>Dashboard</a><a>Alerts</a></nav><div class="r"><span class="live"><i></i>Live</span><button>Theme</button><button class="h">Home</button></div></header>
+<div class="act"><div class="tot"><b>1,234</b><span>logs in the last 24 hours</span><div class="lvls" id="v"></div></div><div class="chart" id="c"></div></div></section>
+<section class="body"><div class="tool"><div class="search"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="m11 11 5 5"/></svg><input aria-label="Search" value="order"><kbd>/</kbd></div><button class="fl">Filters · 2</button><div class="seg"><button>15 min</button><button>1 hour</button><button aria-pressed="true">24 hours</button><button>7 days</button><button>Custom</button></div><select class="sel" aria-label="Table"><option>logs.orders</option></select><select class="sel" aria-label="Sort"><option>Newest first</option></select></div>
+<main><div class="list" id="l"></div><aside><div class="top"><div><b>Error</b><button aria-label="Previous">↑</button><button aria-label="Next">↓</button><button aria-label="Close">✕</button></div><time>2026-12-25 09:13:56.204</time><p>Failed to charge order 4181 for customer 992: the payment gateway did not respond in time</p></div><div class="sec">
+<div class="cid"><div><span>Correlation ID</span><code>0HN7S2K1F9QAB</code></div><button>Show all 14 logs</button></div>
+<h2>Exception <button>Copy</button></h2><pre><b>System.TimeoutException</b>: The operation has
+timed out.
+   at Shop.Payments.<i>GatewayClient.ChargeAsync</i>()
+   at Shop.Orders.<i>OrderService.PayAsync</i>()</pre>
+<h2>Properties <button>Copy as JSON</button></h2><dl><div><dt>OrderId</dt><dd>4181</dd></div><div><dt>CustomerId</dt><dd>992</dd></div><div><dt>ElapsedMs</dt><dd>30004</dd></div><div><dt>MachineName</dt><dd>web-02</dd></div></dl></div></aside></main></section>
+<script>
+const other=[22,18,14,12,10,9,11,16,28,44,58,63,61,66,70,64,59,62,57,48,72,66,51,32],w=[2,1,1,0,1,0,1,2,3,5,6,7,5,6,8,7,5,6,5,4,16,12,6,3],e=[0,0,0,0,0,0,0,1,0,1,2,1,1,1,2,1,1,1,1,0,13,8,3,0],f=other.map((_,i)=>i==20?2:0);
+for(const a of [other,w,e,f])a.push(...a.splice(0,12));
+const total=a=>a.reduce((x,y)=>x+y,0),O=1234-total(w)-total(e)-total(f);
+/* scale the sample "other" bars so the chart adds up to the total shown */
+const k=O/total(other),o=other.map(x=>Math.round(x*k));o[14]+=O-total(o);
+const lv=[['Fatal',total(f),'--fatal'],['Error',total(e),'--error'],['Warning',total(w),'--warning'],['Information',O-131,'--o'],['Debug',104,'--o'],['Verbose',27,'--o']];
+v.innerHTML=lv.map(([n,c,q])=>`<button style="--c:var(${q})"><i></i>${n}<b>${c.toLocaleString('en')}</b></button>`).join('');
+const W=c.clientWidth,H=c.clientHeight,R=W>500?34:0,B=22,h=H-B,max=125,step=(W-R)/24,bw=Math.min(24,step-6),y=n=>n/max*h;let s='';
+if(R)for(const g of[0,50,100])s+=`<line x1="${R}" x2="${W}" y1="${h-y(g)}" y2="${h-y(g)}" stroke="#ffffff1f"/>`;
+o.forEach((_,i)=>{const x=R+i*step+(step-bw)/2;let b=h;const parts=[[o[i],'--o'],[w[i],'--warning'],[e[i],'--error'],[f[i],'--fatal']].filter(p=>p[0]);parts.forEach(([n,q],j)=>{const z=Math.max(2,y(n)-(j?2:0));b-=j?2:0;const r=j==parts.length-1?Math.min(4,z):0;s+=`<path fill="var(${q})" d="M${x} ${b}v${-(z-r)}q0 ${-r} ${r} ${-r}h${bw-2*r}q${r} 0 ${r} ${r}v${z-r}z"/>`;b-=z})});
+c.innerHTML=`<svg role="img" aria-label="Logs per hour by level">${s}</svg>`+(R?[0,50,100].map(g=>`<span class="ax y" style="left:0;top:${h-y(g)-9}px">${g}</span>`).join(''):'')+[0,6,12,18].map(i=>`<span class="ax" style="left:${R+i*step+3}px;bottom:0">${['10:00','16:00','22:00','04:00'][i/6]}</span>`).join('');
+const d=[['Information','14:03','HTTP GET /api/orders/4182 responded 200 in 34.1200 ms'],['Error','13:56','Failed to charge order 4181 for customer 992: the payment gateway did not respond in time','System.TimeoutException: The operation has timed out.'],['Warning','13:49','Retrying request to https://payments.example.internal/v2/charges?orderId=4181&attempt=2 after 00:00:02'],['Debug','13:42','Cache miss for key catalog:orders:page:3'],['Verbose','13:35','Entering OrderService.GetAsync'],['Fatal','13:28','Host terminated unexpectedly while processing orders','System.OutOfMemoryException: Insufficient memory to continue.'],['Information','13:21','Order worker started. Press Ctrl+C to shut down.'],['Information','13:14','User 992 opened order 4181']];
+d.forEach(([a,t,m,x],i)=>{const b=document.createElement('button');b.className='log '+a;if(i==1)b.setAttribute('aria-current','true');const q=(k,z)=>{const n=document.createElement('span');n.className=k;n.append(...z);b.append(n)};q('t',['09:'+t]);q('lv '+a,[a]);q('m',m.split(/(order)/i).map(p=>{if(!/^order$/i.test(p))return p;const n=document.createElement('mark');n.textContent=p;return n}));if(x)q('x',[x]);l.append(b)});
+l.insertAdjacentHTML('beforeend','<div class="pg"><button>‹</button><button aria-current="page">1</button><button>2</button><button>3</button><span>…</span><button>50</button><button>›</button><span class="w">25 per page</span></div>');
+</script></body></html>

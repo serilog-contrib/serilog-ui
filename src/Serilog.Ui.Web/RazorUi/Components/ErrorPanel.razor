@@ -1,0 +1,41 @@
+@using Microsoft.AspNetCore.Components
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+
+<section class="error-panel" role="alert">
+    <h2>@Title</h2>
+    @if (Message is not null)
+    {
+        <p>@Message</p>
+    }
+    @if (Details is not null)
+    {
+        <pre>@Details</pre>
+    }
+    <p class="trace-id">Trace id: @TraceId</p>
+</section>
+
+@code {
+    /// <summary>
+    /// What went wrong, in short.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = null!;
+
+    /// <summary>
+    /// The error message, if it may be shown.
+    /// </summary>
+    [Parameter]
+    public string? Message { get; set; }
+
+    /// <summary>
+    /// The error details, if they may be shown.
+    /// </summary>
+    [Parameter]
+    public string? Details { get; set; }
+
+    /// <summary>
+    /// The identifier of the request.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string TraceId { get; set; } = null!;
+}

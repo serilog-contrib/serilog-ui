@@ -37,14 +37,24 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 var serverSubPath = bool.Parse(builder.Configuration["SerilogUi:AddServerSubPath"] ?? "false") ? "logs/" : "";
-app.UseSerilogUi(options => options
-    .WithHomeUrl("/#Test")
-    .WithServerSubPath(serverSubPath)
-    .WithAuthenticationType(AuthenticationType.Jwt)
-    .WithExpandedDropdownsByDefault()
-    .EnableAuthorizationOnAppRoutes()
-    .InjectJavascript($"/{serverSubPath}js/serilog-ui/custom.js")
-);
+var useRazorUi = builder.Configuration.GetValue<bool>("SerilogUi:UseRazorUi");
+app.UseSerilogUi(options =>
+{
+    options
+        .WithHomeUrl("/#Test")
+        .WithServerSubPath(serverSubPath)
+        .WithAuthenticationType(AuthenticationType.Jwt)
+        .WithExpandedDropdownsByDefault()
+        .EnableAuthorizationOnAppRoutes()
+        .InjectJavascript($"/{serverSubPath}js/serilog-ui/custom.js");
+
+    if (useRazorUi)
+    {
+#pragma warning disable SERILOGUI001 // the Razor UI is experimental
+        options.UseRazorUi();
+#pragma warning restore SERILOGUI001
+    }
+});
 
 app.MapControllerRoute(
     name: "default",

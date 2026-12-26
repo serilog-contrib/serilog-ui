@@ -1,0 +1,125 @@
+@using Microsoft.AspNetCore.Components
+@using Serilog.Ui.Web.Models
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Serilog UI</title>
+    <link rel="icon" type="image/svg+xml" href="@Asset("favicon.svg")" />
+    @* not deferred: the chosen theme is set before anything is painted *@
+    <script src="@Asset("serilog-ui-theme.js")"></script>
+    <link rel="stylesheet" href="@Asset("serilog-ui.css")" />
+    <script type="module" src="@Asset("serilog-ui.js")"></script>
+    @((MarkupString)Model.HeadContent)
+</head>
+<body class="serilog-ui-app" data-base-path="@Model.BasePath" data-auth-type="@Model.AuthType"
+      data-blocked="@(Model.BlockHomeAccess ? "true" : "false")">
+    <header class="serilog-ui-header">
+        @if (Model.ShowBrand)
+        {
+            <a class="brand" href="https://github.com/serilog-contrib/serilog-ui"><svg width="22" height="20" viewBox="0 0 20 18" aria-hidden="true"><rect y="1" width="20" height="3.4" rx="1" fill="#6db4ff" /><rect y="7.3" width="13.5" height="3.4" rx="1" fill="#f0b429" /><rect y="13.6" width="16.5" height="3.4" rx="1" fill="#ff6b60" /></svg>Serilog UI</a>
+        }
+        <div class="actions">
+            @if (HasLogin)
+            {
+                <button type="button" data-action="authorize">Authorize</button>
+            }
+            <div class="live" data-state="off">
+                <i></i>
+                <span id="live-state" role="status">Live</span>
+                <select id="live-refresh" aria-label="Live refresh" aria-describedby="live-state" autocomplete="off">
+                    <option value="0" selected>Off</option>
+                    @foreach (var (seconds, text) in LiveIntervals)
+                    {
+                        <option value="@seconds">@text</option>
+                    }
+                </select>
+            </div>
+            <button type="button" data-action="time-zone">Time: local</button>
+            <button type="button" data-action="theme">Theme<span></span></button>
+            <a class="home" href="@Model.HomeUrl">Home</a>
+        </div>
+    </header>
+    <main class="serilog-ui-main">
+        <div id="summary" aria-live="polite"></div>
+        <div id="filters"></div>
+        <div id="notifications" aria-live="polite"></div>
+        <div id="access-denied" hidden="@(!Model.BlockHomeAccess)">You're not authorized to access the logs homepage!</div>
+        <div id="logs"></div>
+        <dialog id="details" aria-labelledby="details-title">
+            <div class="details-bar">
+                <h2 id="details-title" tabindex="-1" aria-live="polite" aria-atomic="true"><span data-title></span><span class="sr-only" data-position></span></h2>
+                <button type="button" data-action="previous" aria-label="Previous log" aria-keyshortcuts="ArrowUp">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 12V2M3.5 5.5 7 2l3.5 3.5" /></svg>
+                </button>
+                <button type="button" data-action="next" aria-label="Next log" aria-keyshortcuts="ArrowDown">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 2v10M3.5 8.5 7 12l3.5-3.5" /></svg>
+                </button>
+                <button type="button" data-action="close" aria-label="Close" aria-keyshortcuts="Escape">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12" /></svg>
+                </button>
+            </div>
+            <div id="details-content"></div>
+            @* in the dialog: what is outside a modal one is not announced *@
+            <p id="copy-status" class="sr-only" role="status"></p>
+        </dialog>
+    </main>
+    @if (HasLogin)
+    {
+        var isBasic = Model.AuthType is AuthenticationType.Basic;
+        <dialog id="login" aria-labelledby="login-title">
+            @* the method keeps the fields out of the URL, whatever happens to the script *@
+            <form method="dialog" action="@($"{Model.BasePath}/")">
+                <h2 id="login-title">@(isBasic ? "Basic Authentication" : "JWT Authentication")</h2>
+                @if (isBasic)
+                {
+                    <p class="warning">
+                        Basic authentication should be used only for testing and development purposes.
+                        <br />
+                        Using Basic authentication is highly discouraged in production environments!
+                    </p>
+                }
+                <p class="login-error" role="alert"></p>
+                <fieldset>
+                    @if (isBasic)
+                    {
+                        <label for="login-user">Username</label>
+                        <input id="login-user" type="text" autocomplete="username" required />
+                        <label for="login-password">Password</label>
+                        <input id="login-password" type="password" autocomplete="current-password" required />
+                    }
+                    else
+                    {
+                        <label for="login-token">JWT Token</label>
+                        <input id="login-token" type="password" autocomplete="off" required />
+                    }
+                </fieldset>
+                <div class="buttons">
+                    <button type="submit">Save</button>
+                    <button type="button" data-action="change" hidden>@(isBasic ? "Change" : "Change Token")</button>
+                    <button type="button" data-action="close">Close</button>
+                </div>
+            </form>
+        </dialog>
+    }
+    @((MarkupString)Model.BodyContent)
+</body>
+</html>
+
+@code {
+    private static readonly (int Seconds, string Text)[] LiveIntervals =
+        [(5, "5s"), (15, "15s"), (30, "30s"), (60, "1m"), (120, "2m"), (300, "5m"), (900, "15m")];
+
+    /// <summary>
+    /// What the page shows.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public ShellModel Model { get; set; } = null!;
+
+    private bool HasLogin => Model.AuthType is AuthenticationType.Basic or AuthenticationType.Jwt;
+
+    private string Asset(string file) => $"{Model.BasePath}/assets/{file}?v={Model.AssetVersion}";
+}

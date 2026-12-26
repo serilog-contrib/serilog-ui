@@ -36,16 +36,20 @@ Please include a detailed description of what you want to achieve, to help the r
   - It reads well 📖
   - Repository style is followed ⛏️
 
-### Prepare wiki/README contribution 📋
+### Contain what the change needs 📋
 
-The project has a wiki where are stored detailed information on how to use the package.
+  - Tests for what you changed. [Development](docs/development.md) says how to build and test.
+  - The page in [docs](docs) that describes it, when users notice the change
+  - A line in [CHANGELOG.md](CHANGELOG.md), when users notice the change
 
-Please keep in mind that it's nice to included, in the description or in a separate comment, the .md content that can be added to the wiki.
+Leave the version of the package alone, unless a maintainer asks you to raise it: a raised version is a release. See [Releasing](docs/releasing.md).
 
-With this addtion, reviewers will be able to plan the feature presentation to the end users. 
+### Security problems 🔒
+
+Please do not open an issue or a pull request for a vulnerability. [SECURITY.md](SECURITY.md) says how to report it in private.
 
 # Attribution
 
 > The Contributing template was adapted from:
 >
-> [github/PurpleBooth/a-good-readme-template]([https://gist.github.com/PurpleBooth/b24679402957c63ec426](https://github.com/PurpleBooth/a-good-readme-template/blob/main/CONTRIBUTING.md))
+> [github/PurpleBooth/a-good-readme-template](https://github.com/PurpleBooth/a-good-readme-template/blob/main/CONTRIBUTING.md)

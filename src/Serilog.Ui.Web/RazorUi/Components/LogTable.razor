@@ -1,0 +1,126 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+
+<section class="list" data-canonical-query="@Query.ToQueryString()" data-fixed-sort="@Model.SortDisabled">
+    @* the script moves the summary to the top of the page *@
+    <div data-summary>
+        <b>@Model.Total.ToString("N0", CultureInfo.InvariantCulture)</b>
+        <span>@Caption</span>
+    </div>
+
+    @* it gets the focus when a live refresh has removed the log that had it *@
+    <div class="rows" role="group" aria-label="Logs" tabindex="-1">
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="no-logs">
+                @if (Model.Total > 0)
+                {
+                    <h2>No logs on this page</h2>
+                    <p>There are fewer pages than the address asks for.</p>
+                }
+                else
+                {
+                    <h2>No logs found</h2>
+                    @if (IsFiltered)
+                    {
+                        <p>Try another time range, level or search text.</p>
+                    }
+                }
+            </div>
+        }
+        else
+        {
+            <table class="log-table">
+                <caption class="sr-only">Logs</caption>
+                <colgroup>
+                    <col class="time" />
+                    <col class="level" />
+                    <col />
+                </colgroup>
+                <thead class="sr-only">
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">Level</th>
+                        <th scope="col">Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var index = 0; index < Model.Rows.Count; index++)
+                    {
+                        var row = Model.Rows[index];
+                        var isKnownLevel = LogPageQuery.Levels.Contains(row.Level);
+                        @* the id comes from the position: row numbers and column names are data *@
+                        <tr class="@(isKnownLevel ? row.Level : null)" data-row="@index">
+                            <td class="time"><time datetime="@row.Timestamp" data-format="short">@ShortTime(row.Timestamp)</time></td>
+                            <td class="level">
+                                @if (isKnownLevel)
+                                {
+                                    <button type="button" class="badge @row.Level" data-level="@row.Level" title="Show only this level">@row.Level</button>
+                                }
+                                else if (row.Level.Length > 0)
+                                {
+                                    <span class="badge">@row.Level</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="message"><Highlighted Text="@row.Message" Search="@Query.Search" /></div>
+                                @if (row.ExceptionLine is not null)
+                                {
+                                    <div class="exception-line"><Highlighted Text="@row.ExceptionLine" Search="@Query.Search" /></div>
+                                }
+                                @if (row.Columns.Any(property => property.Kind != LogPropertyKind.Code))
+                                {
+                                    <div class="columns">
+                                        @foreach (var property in row.Columns.Where(property => property.Kind != LogPropertyKind.Code))
+                                        {
+                                            <span class="column"><b>@property.Name</b>@(" ")@if (property.Kind == LogPropertyKind.DateTime){<time datetime="@property.Text" data-format="full">@property.Text</time>}else{@property.Text}</span>
+                                        }
+                                    </div>
+                                }
+                                <button type="button" id="open-log-@index" class="open-details" aria-haspopup="dialog" aria-label="@($"Details of log {row.RowNo}")">›</button>
+                                @* the script shows it in the details panel: logs have no id to fetch one by *@
+                                <template data-details="@index" data-level="@row.Level"><LogDetails Row="row" ExpandNested="Model.ExpandDropdowns" /></template>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <Paging Query="Query" TotalPages="Model.TotalPages" BasePath="@BasePath" />
+</section>
+
+@code {
+    /// <summary>
+    /// The logs to show.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public LogTableModel Model { get; set; } = null!;
+
+    /// <summary>
+    /// The URL path of the dashboard, without a trailing slash.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string BasePath { get; set; } = null!;
+
+    private LogPageQuery Query => Model.Query;
+
+    private bool IsFiltered => Period is not null || Query.Level is not null || Query.Search is not null;
+
+    private string? Period => Query switch
+    {
+        { StartDate: not null } or { EndDate: not null } => "in the selected period",
+        { Range: TimeRange.QuarterHour } => "in the last 15 minutes",
+        { Range: TimeRange.Hour } => "in the last hour",
+        { Range: TimeRange.Day } => "in the last 24 hours",
+        { Range: TimeRange.Week } => "in the last 7 days",
+        _ => null
+    };
+
+    private string Caption => string.Join(' ', new[] { Model.Total == 1 ? "log" : "logs", Period }.OfType<string>());
+
+    // the text shown until the script formats the time; the timestamp is in round-trip format
+    private static string ShortTime(string timestamp) => $"{timestamp[..10]} {timestamp.Substring(11, 8)}";
+}

@@ -1,0 +1,75 @@
+@using Microsoft.AspNetCore.Components
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+
+@* the script fills the form from the page URL; dates are in the time zone of the browser *@
+<form id="filter-form" action="@Action">
+    <fieldset class="levels">
+        <legend class="sr-only">Level</legend>
+        <label for="level-all"><input id="level-all" type="radio" name="level" value="" checked />All levels</label>
+        @foreach (var level in Enumerable.Reverse(LogPageQuery.Levels))
+        {
+            <label for="level-@level" class="@level"><input id="level-@level" type="radio" name="level" value="@level" /><i></i>@level</label>
+        }
+        <button type="button" data-action="reset">Reset</button>
+    </fieldset>
+    <div class="tool">
+        <div class="search">
+            <button type="submit" aria-label="Search now">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5" /><path d="m11 11 5 5" /></svg>
+            </button>
+            <label for="filter-search" class="sr-only">Search</label>
+            <input id="filter-search" type="search" name="search" autocomplete="off" placeholder="Search" aria-keyshortcuts="/" />
+            <kbd aria-hidden="true">/</kbd>
+        </div>
+        @* for small screens; the script adds the number of active filters *@
+        <button type="button" data-action="filters" aria-expanded="false">Filters</button>
+        <fieldset class="ranges">
+            <legend class="sr-only">Time range</legend>
+            @foreach (var (value, text) in Ranges)
+            {
+                var id = $"range-{(value.Length == 0 ? "any" : value)}";
+                <label for="@id"><input id="@id" type="radio" name="range" value="@value" checked="@(value.Length == 0)" />@text</label>
+            }
+        </fieldset>
+        <label for="filter-table" class="sr-only">Table</label>
+        <select id="filter-table" name="table">
+            @foreach (var table in Tables)
+            {
+                <option value="@table">@table</option>
+            }
+        </select>
+        <label for="filter-sort" class="sr-only">Sort</label>
+        <select id="filter-sort" name="sort">
+            <option value="Timestamp:Desc">Newest first</option>
+            <option value="Timestamp:Asc">Oldest first</option>
+            <option value="Level:Asc">Level A to Z</option>
+            <option value="Level:Desc">Level Z to A</option>
+            <option value="Message:Asc">Message A to Z</option>
+            <option value="Message:Desc">Message Z to A</option>
+        </select>
+        <div class="dates">
+            <p id="dates-hint" role="status"></p>
+            <label for="filter-start-date">Start date</label>
+            <input id="filter-start-date" aria-describedby="dates-hint" type="datetime-local" name="startDate" step="1" max="9999-12-31T23:59:59" />
+            <label for="filter-end-date">End date</label>
+            <input id="filter-end-date" aria-describedby="dates-hint" type="datetime-local" name="endDate" step="1" max="9999-12-31T23:59:59" />
+        </div>
+    </div>
+</form>
+
+@code {
+    private static readonly (string Value, string Text)[] Ranges =
+        [("", "Any time"), ("15m", "15 min"), ("1h", "1 hour"), ("24h", "24 hours"), ("7d", "7 days"), ("custom", "Custom")];
+
+    /// <summary>
+    /// The URL of the form. The script handles the form itself and does not use it.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Action { get; set; } = null!;
+
+    /// <summary>
+    /// The registered table keys.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Tables { get; set; } = null!;
+}

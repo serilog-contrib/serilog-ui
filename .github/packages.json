@@ -1,0 +1,50 @@
+[
+  {
+    "id": "Serilog.UI",
+    "project": "src/Serilog.Ui.Web",
+    "tests": ["tests/Serilog.Ui.Web.Tests", "tests/Serilog.Ui.Web.Browser.Tests"],
+    "tagSuffix": ""
+  },
+  {
+    "id": "Serilog.UI.ElasticSearchProvider",
+    "project": "src/Serilog.Ui.ElasticSearchProvider",
+    "tests": ["tests/Serilog.Ui.ElasticSearchProvider.Tests"],
+    "tagSuffix": "-elastic"
+  },
+  {
+    "id": "Serilog.UI.MongoDbProvider",
+    "project": "src/Serilog.Ui.MongoDbProvider",
+    "tests": ["tests/Serilog.Ui.MongoDbProvider.Tests"],
+    "tagSuffix": "-mongodb"
+  },
+  {
+    "id": "Serilog.UI.MsSqlServerProvider",
+    "project": "src/Serilog.Ui.MsSqlServerProvider",
+    "tests": ["tests/Serilog.Ui.MsSqlServerProvider.Tests"],
+    "tagSuffix": "-mssql"
+  },
+  {
+    "id": "Serilog.UI.MySqlProvider",
+    "project": "src/Serilog.Ui.MySqlProvider",
+    "tests": ["tests/Serilog.Ui.MySqlProvider.Tests"],
+    "tagSuffix": "-mysql"
+  },
+  {
+    "id": "Serilog.UI.PostgreSqlProvider",
+    "project": "src/Serilog.Ui.PostgreSqlProvider",
+    "tests": ["tests/Serilog.Ui.PostgreSqlProvider.Tests"],
+    "tagSuffix": "-postgresql"
+  },
+  {
+    "id": "Serilog.UI.RavenDbProvider",
+    "project": "src/Serilog.Ui.RavenDbProvider",
+    "tests": ["tests/Serilog.Ui.RavenDbProvider.Tests"],
+    "tagSuffix": "-ravendb"
+  },
+  {
+    "id": "Serilog.UI.SqliteProvider",
+    "project": "src/Serilog.Ui.SqliteDataProvider",
+    "tests": ["tests/Serilog.Ui.SqliteProvider.Tests"],
+    "tagSuffix": "-sqlite"
+  }
+]

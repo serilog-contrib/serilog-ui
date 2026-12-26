@@ -10,75 +10,72 @@ A simple Serilog log viewer for the following sinks:
 - Serilog.Sinks.**RavenDB** ([Nuget](https://github.com/ravendb/serilog-sinks-ravendb))
 - Serilog.Sinks.**SQLite** ([Nuget](https://github.com/saleem-mirza/serilog-sinks-sqlite/))
 
-# Read the [Wiki](https://github.com/serilog-contrib/serilog-ui/wiki)
+## Quick start
 
-## Quick Start
+Install the provider for the database that your logs are in. It brings in `Serilog.UI`, the log viewer itself.
 
-### Nuget packages installation
-
-Install the _Serilog.UI_ [NuGet package](https://www.nuget.org/packages/Serilog.UI):
+| Database | Package |
+|---|---|
+| SQL Server | [Serilog.UI.MsSqlServerProvider](https://www.nuget.org/packages/Serilog.UI.MsSqlServerProvider) |
+| MySQL, MariaDB | [Serilog.UI.MySqlProvider](https://www.nuget.org/packages/Serilog.UI.MySqlProvider) |
+| PostgreSQL | [Serilog.UI.PostgreSqlProvider](https://www.nuget.org/packages/Serilog.UI.PostgreSqlProvider) |
+| SQLite | [Serilog.UI.SqliteProvider](https://www.nuget.org/packages/Serilog.UI.SqliteProvider) |
+| MongoDB | [Serilog.UI.MongoDbProvider](https://www.nuget.org/packages/Serilog.UI.MongoDbProvider) |
+| Elasticsearch | [Serilog.UI.ElasticSearchProvider](https://www.nuget.org/packages/Serilog.UI.ElasticSearchProvider) |
+| RavenDB | [Serilog.UI.RavenDbProvider](https://www.nuget.org/packages/Serilog.UI.RavenDbProvider) |
 
 ```powershell
-# using dotnet cli
-dotnet add package Serilog.UI
-
-# using package manager:
-Install-Package Serilog.UI
+dotnet add package Serilog.UI.MsSqlServerProvider --prerelease
 ```
 
-Install one or more of the available providers, based upon your sink(s):
-
-| Provider                                                                                                        | install: dotnet                                       | install: pkg manager                               |
-| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- |
-| **Serilog.UI.MsSqlServerProvider** [[NuGet](https://www.nuget.org/packages/Serilog.UI.MsSqlServerProvider)]     | `dotnet add package Serilog.UI.MsSqlServerProvider`   | `Install-Package Serilog.UI.MsSqlServerProvider`   |
-| **Serilog.UI.MySqlProvider** [[NuGet](https://www.nuget.org/packages/Serilog.UI.MySqlProvider)]                 | `dotnet add package Serilog.UI.MySqlProvider`         | `Install-Package Serilog.UI.MySqlProvider`         |
-| **Serilog.UI.PostgreSqlProvider** [[NuGet](https://www.nuget.org/packages/Serilog.UI.PostgreSqlProvider)]       | `dotnet add package Serilog.UI.PostgreSqlProvider`    | `Install-Package Serilog.UI.PostgreSqlProvider`    |
-| **Serilog.UI.MongoDbProvider** [[NuGet](https://www.nuget.org/packages/Serilog.UI.MongoDbProvider)]             | `dotnet add package Serilog.UI.MongoDbProvider`       | `Install-Package Serilog.UI.MongoDbProvider`       |
-| **Serilog.UI.ElasticSearchProvider** [[NuGet](https://www.nuget.org/packages/Serilog.UI.ElasticSearchProvider)] | `dotnet add package Serilog.UI.ElasticSearchProvider` | `Install-Package Serilog.UI.ElasticSearchProvider` |
-| **Serilog.UI.RavenDbProvider** [[NuGet](https://www.nuget.org/packages/Serilog.UI.RavenDbProvider)]             | `dotnet add package Serilog.UI.RavenDbProvider`       | `Install-Package Serilog.UI.RavenDbProvider`       |
-| **Serilog.UI.SQLiteProvider** [[NuGet](https://www.nuget.org/packages/Serilog.UI.SQLiteProvider)]               | `dotnet add package Serilog.UI.SQLiteProvider`        | `Install-Package Serilog.UI.SQLiteProvider`        |
-
-### DI registration
-
-Add `AddSerilogUi()` to `IServiceCollection` in your `Startup.ConfigureServices` method:
+Say where the logs are and who may read them, then add the page:
 
 ```csharp
-public void ConfigureServices(IServiceCollection services)
-{
-  // Register the serilog UI services
-  services.AddSerilogUi(options => options// each provider exposes extension methods to configure.
-    // example with MSSqlServerProvider:
-    .UseSqlServer(opts => opts
-      .WithConnectionString("YOUR_CONNECTION_STRING")
-      .WithTable("YOUR_TABLE")));
-}
+using Serilog.Ui.Core.Extensions;
+using Serilog.Ui.MsSqlServerProvider.Extensions;
+using Serilog.Ui.Web.Extensions;
+
+builder.Services.AddSerilogUi(options => options
+    .AddScopedPolicyAuthFilter("LogReaders") // an authorization policy of your app
+    .UseSqlServer(db => db
+        .WithConnectionString(connectionString)
+        .WithTable("Logs")));
+
+var app = builder.Build();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.UseSerilogUi(); // after authentication and authorization
 ```
 
-In the `Startup.Configure` method or on the WebApplication builder, enable the middleware to serve the log UI page.
+Open `/serilog-ui/`. **Without a filter, everyone who can reach your app can read the logs**: see
+[Security](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/security.md).
 
-NOTE: call to the `UseSerilogUi` middleware must be placed **_after_** any Authentication and Authorization middleware!
+Version 5 needs .NET 10 or .NET 11. It is in preview. The
+[wiki](https://github.com/serilog-contrib/serilog-ui/wiki) describes version 4 and older, which get no more fixes.
 
-```csharp
-public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-{
-    (...)
+## Documentation
 
-    app.UseRouting();
-    app.UseAuthentication();
-    app.UseAuthorization();
+- [Getting started](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/getting-started.md): a working app in five minutes, without a database server
+- [Providers](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/providers.md): connect to each database, or to several
+- [Configuration](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/configuration.md): the address, the look, your own CSS and JavaScript
+- [Security](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/security.md): who may read the logs, ways to log in, a checklist for going live
+- [Hosting](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/hosting.md): another address, a proxy, large log tables
+- [The Razor UI](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/razor-ui.md): the new UI of version 5, and how to try it
+- [Extending](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/extending.md): extra columns, your own filters and providers
+- [HTTP API](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/http-api.md): read the logs from a script
+- [Migrating to version 5](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/migrating-to-v5.md)
+- [Development](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/development.md): build, test and try your changes
+- [Releasing](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/releasing.md): how each package is versioned and published
+- [Changelog](https://github.com/serilog-contrib/serilog-ui/blob/master/CHANGELOG.md)
 
-    // Enable middleware to serve log-ui (HTML, JS, CSS, etc.).
-    app.UseSerilogUi(opts => [...]);
+## Preview: the new Razor UI
 
-    (...)
-}
-```
+The 5.0 previews contain a new, experimental UI that is rendered on the server with static Razor components. The React UI stays the default; call `UseRazorUi()` to try the new one.
 
-### [For further configuration](https://github.com/serilog-contrib/serilog-ui/wiki/Configure)
+[Read more about the Razor UI](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/razor-ui.md)
 
 ## Issues and Contribution
 
-Everything is welcome! See
-the [contribution guidelines](https://github.com/serilog-contrib/serilog-ui/blob/master/CONTRIBUTING.md) for details.
-
-For details on running the project, start reading from [Develop](https://github.com/serilog-contrib/serilog-ui/wiki/Develop).
+Everything is welcome! See the [contribution guidelines](https://github.com/serilog-contrib/serilog-ui/blob/master/CONTRIBUTING.md) and [Development](https://github.com/serilog-contrib/serilog-ui/blob/master/docs/development.md).

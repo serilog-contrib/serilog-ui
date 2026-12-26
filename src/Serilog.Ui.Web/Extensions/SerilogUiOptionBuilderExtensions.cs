@@ -46,6 +46,8 @@ public static class SerilogUiOptionBuilderExtensions
     ///     "Password": "sample"
     /// }, ...
     /// </code>
+    /// Only a valid Basic Authorization header is accepted; local requests in the Development environment need no login. <br />
+    /// Apps combining it with another authentication scheme on the same page need a custom filter.
     /// </summary>
     public static ISerilogUiOptionsBuilder AddScopedBasicAuthFilter(this ISerilogUiOptionsBuilder builder)
     {
@@ -57,7 +59,9 @@ public static class SerilogUiOptionBuilderExtensions
 
     /// <summary>
     /// Add <see cref="BasicAuthenticationFilter"/> as scoped service implementation of <see cref="IUiAuthorizationFilter"/>,
-    /// registering a scoped custom implementation of <see cref="IBasicAuthenticationService"/>.
+    /// registering a scoped custom implementation of <see cref="IBasicAuthenticationService"/>. <br />
+    /// Only a valid Basic Authorization header is accepted; local requests in the Development environment need no login. <br />
+    /// Apps combining it with another authentication scheme on the same page need a custom filter.
     /// </summary>
     public static ISerilogUiOptionsBuilder AddScopedBasicAuthFilter<T>(this ISerilogUiOptionsBuilder builder)
         where T : class, IBasicAuthenticationService

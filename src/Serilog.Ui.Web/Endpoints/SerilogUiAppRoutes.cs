@@ -1,12 +1,19 @@
-﻿using System.Text;
+﻿using System.Reflection;
+using System.Text;
 using Microsoft.AspNetCore.Http.Extensions;
 using Serilog.Ui.Web.Models;
+using Serilog.Ui.Web.RazorUi;
+using Serilog.Ui.Web.RazorUi.Components;
 
 namespace Serilog.Ui.Web.Endpoints;
 
 internal class SerilogUiAppRoutes(IHttpContextAccessor httpContextAccessor, IAppStreamLoader appStreamLoader)
     : ISerilogUiAppRoutes
 {
+    // cache buster for the Razor UI assets
+    private static readonly string AssetVersion = Uri.EscapeDataString(
+        typeof(SerilogUiAppRoutes).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty);
+
     private readonly HttpContext _httpContext = Guard.Against.Null(httpContextAccessor.HttpContext);
 
     public bool BlockHomeAccess { get; set; }
@@ -21,6 +28,12 @@ internal class SerilogUiAppRoutes(IHttpContextAccessor httpContextAccessor, IApp
     public async Task GetHomeAsync()
     {
         Guard.Against.Null(Options, nameof(Options));
+
+        if (Options.RazorUiEnabled)
+        {
+            await WriteShellAsync(Options);
+            return;
+        }
 
         var response = _httpContext.Response;
 
@@ -41,6 +54,15 @@ internal class SerilogUiAppRoutes(IHttpContextAccessor httpContextAccessor, IApp
 
     public Task RedirectHomeAsync()
     {
+        if (Options?.RazorUiEnabled == true)
+        {
+            // unlike the request URL, the base path includes the server sub-path
+            string shellUrl = $"{UiPaths.GetBasePath(_httpContext.Request, Options)}/{_httpContext.Request.QueryString.ToUriComponent()}";
+            _httpContext.Response.Redirect(shellUrl, true);
+
+            return Task.CompletedTask;
+        }
+
         string queryString = _httpContext.Request.QueryString.HasValue ? _httpContext.Request.QueryString.Value : "";
         string indexUrl = RemoveQueryString(queryString,
             _httpContext
@@ -55,6 +77,21 @@ internal class SerilogUiAppRoutes(IHttpContextAccessor httpContextAccessor, IApp
         return Task.CompletedTask;
 
         static string RemoveQueryString(string qs, string text) => string.IsNullOrWhiteSpace(qs) ? text : text.Replace(qs, "");
+    }
+
+    private Task WriteShellAsync(UiOptions options)
+    {
+        ShellModel model = new(
+            UiPaths.GetBasePath(_httpContext.Request, options),
+            options.Authorization.AuthenticationType,
+            BlockHomeAccess,
+            options.ShowBrand,
+            options.HomeUrl,
+            options.HeadContent,
+            options.BodyContent,
+            AssetVersion);
+
+        return ComponentResponse.WriteAsync<Shell>(_httpContext, new { Model = model });
     }
 
     private async Task<string> LoadStream(Stream stream, UiOptions options)
@@ -84,7 +121,7 @@ internal class SerilogUiAppRoutes(IHttpContextAccessor httpContextAccessor, IApp
         return htmlStringBuilder.ToString();
     }
 
-    private static string ConstructRoutesPrefix(UiOptions options)
+    internal static string ConstructRoutesPrefix(UiOptions options)
     {
         // If ServerSubPath is empty, just return the RoutePrefix
         if (string.IsNullOrWhiteSpace(options.ServerSubPath)) return options.RoutePrefix;
