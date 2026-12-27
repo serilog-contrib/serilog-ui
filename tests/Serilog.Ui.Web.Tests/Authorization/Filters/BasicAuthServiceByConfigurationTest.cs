@@ -46,4 +46,89 @@ public class BasicAuthServiceByConfigurationTest
         // Assert
         result.Should().BeFalse();
     }
+
+    [Fact]
+    public async Task CanAccessAsync_returns_false_without_parameter()
+    {
+        // Arrange
+        var headerValue = AuthenticationHeaderValue.Parse("Basic");
+        var config = new ConfigurationManager()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["SerilogUi:UserName"] = "Admin", ["SerilogUi:Password"] = "user" })
+            .Build();
+        var basicService = new BasicAuthServiceByConfiguration(config);
+
+        // Act
+        var result = await basicService.CanAccessAsync(headerValue);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task CanAccessAsync_returns_false_with_non_base64_parameter()
+    {
+        // Arrange
+        var headerValue = AuthenticationHeaderValue.Parse("Basic !!!");
+        var config = new ConfigurationManager()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["SerilogUi:UserName"] = "Admin", ["SerilogUi:Password"] = "user" })
+            .Build();
+        var basicService = new BasicAuthServiceByConfiguration(config);
+
+        // Act
+        var result = await basicService.CanAccessAsync(headerValue);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task CanAccessAsync_returns_false_without_colon()
+    {
+        // Arrange
+        var headerValue = AuthenticationHeaderValue.Parse("Basic dXNlcg==");
+        var config = new ConfigurationManager()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["SerilogUi:UserName"] = "Admin", ["SerilogUi:Password"] = "user" })
+            .Build();
+        var basicService = new BasicAuthServiceByConfiguration(config);
+
+        // Act
+        var result = await basicService.CanAccessAsync(headerValue);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task CanAccessAsync_returns_false_with_suffix_after_password()
+    {
+        // Arrange
+        var headerValue = AuthenticationHeaderValue.Parse("Basic QWRtaW46cDphbnl0aGluZw==");
+        var config = new ConfigurationManager()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["SerilogUi:UserName"] = "Admin", ["SerilogUi:Password"] = "p" })
+            .Build();
+        var basicService = new BasicAuthServiceByConfiguration(config);
+
+        // Act
+        var result = await basicService.CanAccessAsync(headerValue);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task CanAccessAsync_returns_true_with_colon_in_password()
+    {
+        // Arrange
+        var headerValue = AuthenticationHeaderValue.Parse("Basic QWRtaW46YTpi");
+        var config = new ConfigurationManager()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["SerilogUi:UserName"] = "Admin", ["SerilogUi:Password"] = "a:b" })
+            .Build();
+        var basicService = new BasicAuthServiceByConfiguration(config);
+
+        // Act
+        var result = await basicService.CanAccessAsync(headerValue);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }

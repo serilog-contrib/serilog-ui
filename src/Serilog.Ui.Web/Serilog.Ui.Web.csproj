@@ -1,18 +1,25 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
     <PackageId>Serilog.UI</PackageId>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
-    <Version>4.0.0</Version>
+    <Version>5.0.0-preview.1</Version>
+    <!-- assets are embedded resources: no _content/ files for the host app to serve -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <!-- the types of the Razor UI are experimental for the host app, not for this project -->
+    <NoWarn>$(NoWarn);SERILOGUI001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj"/>
+    <ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- the Razor SDK would otherwise publish these with apps that reference this project -->
+    <Content Remove="wwwroot/**;*.json" />
+    <EmbeddedResource Include="RazorUi/Assets/*" LogicalName="Serilog.Ui.Web.RazorAssets.%(Filename)%(Extension)" />
     <EmbeddedResource Include="wwwroot/dist/**/*" CopyToOutputDirectory="Always" />
     <EmbeddedResource Update="wwwroot\dist\index.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -28,4 +35,14 @@
       <_Parameter1>DynamicProxyGenAssembly2</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
+
+  <!-- the package contains Serilog.Ui.Core.dll, so there is no separate package for it -->
+  <PropertyGroup>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);AddCoreToPackage</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+  <Target Name="AddCoreToPackage" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference')->WithMetadataValue('Filename', 'Serilog.Ui.Core'))" />
+    </ItemGroup>
+  </Target>
 </Project>

@@ -356,9 +356,6 @@ coverage/
 
 **/eslint-results.html
 
-# Nuke working files
-.nuke/temp/
-
 # JetBrains IDE user folders
 .idea/
 .yarn/

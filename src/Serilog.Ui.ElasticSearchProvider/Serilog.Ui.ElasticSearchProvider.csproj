@@ -3,9 +3,9 @@
     <PropertyGroup>
         <PackageId>Serilog.UI.ElasticSearchProvider</PackageId>
 
-        <TargetFramework>netstandard2.1</TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
         <LangVersion>latest</LangVersion>
-        <Version>4.0.0</Version>
+        <Version>5.0.0-preview.1</Version>
 
         <Authors>Ricardo Demauro - rmauro.dev</Authors>
         <Description>ElasticSearch data provider for Serilog UI.</Description>
@@ -18,7 +18,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj"/>
+        <ProjectReference Include="..\Serilog.Ui.Web\Serilog.Ui.Web.csproj" />
+        <!-- Serilog.UI contains this assembly: it must not become a dependency of the package -->
+        <ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj" PrivateAssets="all" />
         <InternalsVisibleTo Include="ElasticSearch.Tests" />
     </ItemGroup>
 </Project>

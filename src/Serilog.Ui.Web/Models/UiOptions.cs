@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Serilog.Ui.Core.Models;
 using Serilog.Ui.Core.Models.Options;
@@ -37,6 +38,17 @@ public class UiOptions(ProvidersOptions options)
     /// Get the option to auto-expand dropdowns in the log viewer.
     /// </summary>
     public bool ExpandDropdownsByDefault { get; private set; }
+
+    /// <summary>
+    /// Replaces the React dashboard with the server-rendered Razor UI.
+    /// Experimental: the Razor UI is still being built.
+    /// </summary>
+    [Experimental("SERILOGUI001")]
+    public UiOptions UseRazorUi()
+    {
+        RazorUiEnabled = true;
+        return this;
+    }
 
     /// <summary>
     /// Sets the type of the authentication.
@@ -155,6 +167,11 @@ public class UiOptions(ProvidersOptions options)
     }
 
     #region internals
+
+    /// <summary>
+    /// Gets whether <see cref="UseRazorUi"/> was called.
+    /// </summary>
+    internal bool RazorUiEnabled { get; private set; }
 
     /// <summary>
     /// Gets <see cref="AuthorizationOptions"/> info.

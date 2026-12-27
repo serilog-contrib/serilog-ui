@@ -4,7 +4,7 @@
     <PackageId>Serilog.UI.SqliteProvider</PackageId>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
-    <Version>2.0.0</Version>
+    <Version>5.0.0-preview.1</Version>
 
     <Authors>Tech Garage (team)</Authors>
     <Description>SQLite data provider for Serilog UI.</Description>
@@ -15,16 +15,20 @@
     <PackageReference Include="Dapper" Version="2.1.89" />
   </ItemGroup>
 
+  <!-- Not Microsoft.Data.Sqlite.Core: it needs a native SQLite library of a matching version, and the one that
+       Serilog.Sinks.SQLite brings in is older, which stops the app at startup. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.*" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.*" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="11.0.*" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.*" />
   </ItemGroup>
 
 
   <ItemGroup>
-    <ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj" />
+    <ProjectReference Include="..\Serilog.Ui.Web\Serilog.Ui.Web.csproj" />
+    <!-- Serilog.UI contains this assembly: it must not become a dependency of the package -->
+    <ProjectReference Include="..\Serilog.Ui.Core\Serilog.Ui.Core.csproj" PrivateAssets="all" />
     <InternalsVisibleTo Include="Sqlite.Tests" />
   </ItemGroup>
 

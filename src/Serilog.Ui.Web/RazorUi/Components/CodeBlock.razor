@@ -1,0 +1,19 @@
+@using Microsoft.AspNetCore.Components
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+@* the markup stays on one line: whitespace inside the pre would be shown and copied *@
+@* it can take the focus, so that the keyboard can scroll it *@
+<pre data-copy-source tabindex="0" role="group" aria-label="@Label">@foreach (var token in Content.Tokens){if (token.Type == CodeTokenType.Text){@token.Text}else{<span class="tok-@token.Type.ToString().ToLowerInvariant()">@token.Text</span>}}</pre>
+
+@code {
+    /// <summary>
+    /// The formatted text to show.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public CodeContent Content { get; set; } = null!;
+
+    /// <summary>
+    /// The accessible name of the text.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = null!;
+}

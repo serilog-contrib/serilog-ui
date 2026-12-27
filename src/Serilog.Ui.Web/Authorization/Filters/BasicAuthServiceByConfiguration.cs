@@ -18,14 +18,21 @@ internal class BasicAuthServiceByConfiguration(IConfiguration configuration) : I
 
     private bool EvaluateAuthResult(string? header)
     {
-        var (userName, password) = ExtractAuthenticationTokens(header);
-        return userName == _userName && password == _password;
+        var tokens = ExtractAuthenticationTokens(header);
+        return tokens is var (userName, password) && userName == _userName && password == _password;
     }
 
-    private static (string userName, string password) ExtractAuthenticationTokens(string? authValues)
+    private static (string userName, string password)? ExtractAuthenticationTokens(string? authValues)
     {
-        var parameter = Encoding.UTF8.GetString(Convert.FromBase64String(authValues ?? string.Empty));
-        var parts = parameter.Split(':');
-        return (parts[0], parts[1]);
+        var encoded = authValues ?? string.Empty;
+        var bytes = new byte[encoded.Length];
+        if (!Convert.TryFromBase64String(encoded, bytes, out var length))
+        {
+            return null;
+        }
+
+        // RFC 7617: the user-id cannot contain a colon, the password can
+        var parts = Encoding.UTF8.GetString(bytes, 0, length).Split(':', 2);
+        return parts.Length == 2 ? (parts[0], parts[1]) : null;
     }
 }

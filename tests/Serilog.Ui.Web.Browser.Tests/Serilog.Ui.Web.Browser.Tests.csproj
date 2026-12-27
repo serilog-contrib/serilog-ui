@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- one framework is enough to test what runs in the browser -->
+		<TargetFrameworks>net10.0</TargetFrameworks>
+		<!-- UseRazorUi() is experimental; the tests opt in on purpose -->
+		<NoWarn>$(NoWarn);SERILOGUI001</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+		<ProjectReference Include="..\..\src\Serilog.Ui.Web\Serilog.Ui.Web.csproj" />
+		<ProjectReference Include="..\..\src\Serilog.Ui.Core\Serilog.Ui.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\Serilog.Ui.Web.Tests\RazorUi\FakeDataProvider.cs" Link="FakeDataProvider.cs" />
+		<Content Include="..\Serilog.Ui.Common.Tests\xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="Microsoft.Playwright" Version="1.62.0" />
+	</ItemGroup>
+
+</Project>

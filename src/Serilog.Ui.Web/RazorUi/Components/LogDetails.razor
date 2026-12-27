@@ -1,0 +1,94 @@
+@using Microsoft.AspNetCore.Components
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+
+<div class="details-summary">
+    <time datetime="@Row.Timestamp" data-format="precise">@Row.Timestamp</time>
+    <p>@Row.Message</p>
+</div>
+<div class="details-body">
+    @if (Row.Exception is { } exception)
+    {
+        <section data-copy-block>
+            <div class="details-heading">
+                <h3>Exception</h3>
+                <button type="button" data-action="copy" aria-label="Copy exception">Copy</button>
+            </div>
+            @if (Row.ExceptionSummary is not null)
+            {
+                <p class="exception-summary">@Row.ExceptionSummary</p>
+            }
+            <CodeBlock Content="exception" Label="Exception" />
+        </section>
+    }
+    @if (IsOneDocument)
+    {
+        <section data-copy-block data-property="@Rows[0].Name">
+            <div class="details-heading">
+                <h3>Properties</h3>
+                <button type="button" data-action="copy" aria-label="Copy properties">Copy</button>
+            </div>
+            <CodeBlock Content="Rows[0].Code!" Label="Properties" />
+        </section>
+    }
+    else if (Rows.Count > 0)
+    {
+        <section data-copy-properties>
+            <div class="details-heading">
+                <h3>Properties</h3>
+                <button type="button" data-action="copy-json">Copy as JSON</button>
+            </div>
+            <dl>
+                @foreach (var property in Rows)
+                {
+                    <div data-property="@property.Name" data-copy-block class="@(property.Kind == LogPropertyKind.Code ? "nested" : null)">
+                        <dt>@property.Name</dt>
+                        <dd data-json="@property.IsJson">
+                            @switch (property.Kind)
+                            {
+                                case LogPropertyKind.Code:
+                                    <details open="@ExpandNested">
+                                        <summary>@Preview(property.Text)</summary>
+                                        <CodeBlock Content="property.Code!" Label="@property.Name" />
+                                    </details>
+                                    break;
+                                case LogPropertyKind.DateTime:
+                                    <time datetime="@property.Text" data-format="full" data-copy-source>@property.Text</time>
+                                    break;
+                                default:
+                                    <span data-copy-source>@property.Text</span>
+                                    break;
+                            }
+                            <button type="button" data-action="copy" aria-label="@($"Copy {property.Name}")">Copy</button>
+                        </dd>
+                    </div>
+                }
+            </dl>
+        </section>
+    }
+</div>
+
+@code {
+    private const int PreviewLength = 100;
+
+    /// <summary>
+    /// The log to show.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public LogRowModel Row { get; set; } = null!;
+
+    /// <summary>
+    /// Whether nested values start expanded.
+    /// </summary>
+    [Parameter]
+    public bool ExpandNested { get; set; }
+
+    private IReadOnlyList<LogPropertyModel> Rows { get; set; } = [];
+
+    // properties that cannot be told apart, and nothing beside them
+    private bool IsOneDocument => Rows is [{ IsWholeContent: true }];
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => Rows = [.. Row.Columns, .. Row.Properties];
+
+    private static string Preview(string text) => text.Length > PreviewLength ? $"{text[..PreviewLength]}…" : text;
+}

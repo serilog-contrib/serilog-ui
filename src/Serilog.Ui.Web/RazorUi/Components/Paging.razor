@@ -1,0 +1,80 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components
+@attribute [System.Diagnostics.CodeAnalysis.Experimental("SERILOGUI001")]
+
+<nav class="paging" aria-label="Pagination">
+    <ul>
+        @if (Current > 1)
+        {
+            <li><a data-page="@(Current - 1)" href="@Url(Current - 1)" aria-label="Previous">‹</a></li>
+        }
+        else
+        {
+            <li aria-hidden="true">‹</li>
+        }
+        @{
+            var previous = 0;
+        }
+        @foreach (var number in Pages())
+        {
+            if (number - previous > 1)
+            {
+                <li aria-hidden="true">…</li>
+            }
+            previous = number;
+            <li><a data-page="@number" href="@Url(number)" aria-current="@(number == Query.Page ? "page" : null)">@number</a></li>
+        }
+        @if (Current < TotalPages)
+        {
+            <li><a data-page="@(Current + 1)" href="@Url(Current + 1)" aria-label="Next">›</a></li>
+        }
+        else
+        {
+            <li aria-hidden="true">›</li>
+        }
+    </ul>
+    <label for="go-to-page">Go to page</label>
+    @* a text field: the script keeps the cursor over a reload, which a number field does not tell *@
+    <input id="go-to-page" type="text" inputmode="numeric" name="page" autocomplete="off" data-max="@TotalPages" value="@Query.Page.ToString(CultureInfo.InvariantCulture)" />
+    <label for="entries-per-page" class="sr-only">Entries per page</label>
+    <select id="entries-per-page" name="entriesPerPage">
+        @foreach (var entries in LogPageQuery.EntriesPerPageValues)
+        {
+            <option value="@entries" selected="@(entries == Query.EntriesPerPage)">@entries per page</option>
+        }
+    </select>
+</nav>
+
+@code {
+    /// <summary>
+    /// The query of the shown page.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public LogPageQuery Query { get; set; } = null!;
+
+    /// <summary>
+    /// The number of pages, at least one.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public int TotalPages { get; set; }
+
+    /// <summary>
+    /// The URL path of the dashboard, without a trailing slash.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string BasePath { get; set; } = null!;
+
+    // a URL can ask for a page after the last one
+    private int Current => Math.Min(Query.Page, TotalPages);
+
+    // the first, the last and the neighbours of the current page
+    private IEnumerable<int> Pages() =>
+        Enumerable.Range(Math.Max(1, Current - 2), 5)
+            .Where(page => page <= TotalPages)
+            .Append(1)
+            .Append(TotalPages)
+            .Distinct()
+            .Order();
+
+    private string Url(int page) => $"{BasePath}/{(Query with { Page = page }).ToQueryString()}";
+}
