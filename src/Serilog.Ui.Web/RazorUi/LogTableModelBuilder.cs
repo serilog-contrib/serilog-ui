@@ -102,7 +102,18 @@ internal static class LogTableModelBuilder
             return null;
         }
 
-        if (property.GetValue(log) is not { } value) return null;
+        object? value;
+        try
+        {
+            value = property.GetValue(log);
+        }
+        // the getter is code of the app: one bad row must not break the page
+        catch (TargetInvocationException)
+        {
+            return new LogPropertyModel(column.Name, LogPropertyKind.Text, "(could not be read)", null);
+        }
+
+        if (value is null) return null;
 
         var (text, isJson) = AsApiText(value);
 

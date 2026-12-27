@@ -67,8 +67,16 @@ only tests. Use this when an earlier release was not approved.
 Open the run and choose **Re-run failed jobs**. It continues with the package that failed, and skips what is done. Do not
 choose **Re-run all jobs**: that run looks at NuGet again, finds the versions there, and creates no missing tags.
 
-If a package is on NuGet but its tag cannot be created, create the GitHub release by hand, with the tag from the table
-above and the commit of the run. The next release of a provider needs the tag of `Serilog.UI`.
+NuGet needs some minutes to show a new package. If the run says that it found no commit for a package that was just
+uploaded, wait, and run the failed jobs again.
+
+The workflow only tags a package that was built from the commit of the run. If NuGet has the version from another
+commit, for example because two merges waited for approval at the same time, the run stops. Then:
+
+- re-run the failed jobs of the run that uploaded the package, or
+- create the GitHub release by hand, with the tag from the table above and the commit that the error names.
+
+The next release of a provider needs the tag of `Serilog.UI`.
 
 ## Set up once
 

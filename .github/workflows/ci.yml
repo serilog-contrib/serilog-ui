@@ -297,7 +297,16 @@ jobs:
               exit 1
             fi
 
-            dotnet nuget push "packages/$id.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate < /dev/null
+            # NuGet refuses a version that it already has. That is fine when this commit built it and only the tag is
+            # missing. Otherwise the tag would point to a commit that is not in the package.
+            if ! dotnet nuget push "packages/$id.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json < /dev/null; then
+              nuspec=$(curl -fsS --retry 3 "https://api.nuget.org/v3-flatcontainer/${id,,}/$version/${id,,}.nuspec") || nuspec=
+              commit=$(sed -nE 's/.*<repository [^>]*commit="([0-9a-f]{40})".*/\1/p' <<< "$nuspec")
+              if [ "$commit" != "$GITHUB_SHA" ]; then
+                echo "::error::Could not publish $id $version. NuGet has it from: ${commit:-no commit found}. See 'When a release fails halfway' in docs/releasing.md."
+                exit 1
+              fi
+            fi
 
             options=()
             if [[ "$version" == *-* ]]; then options+=(--prerelease); fi

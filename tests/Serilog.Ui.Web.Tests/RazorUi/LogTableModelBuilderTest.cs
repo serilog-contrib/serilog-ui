@@ -469,6 +469,26 @@ public class LogTableModelBuilderTest
     }
 
     [Fact]
+    public void Column_that_cannot_be_read_leaves_the_other_columns_and_rows()
+    {
+        var options = Options(b => b.RegisterColumnsInfo<ComputedModel>("a"));
+
+        Row(new ComputedModel { RawOrderId = "none" }, options).Columns.Select(p => (p.Name, p.Text))
+            .Should().Equal(("RawOrderId", "none"), ("OrderId", "(could not be read)"));
+        Row(new ComputedModel { RawOrderId = "7" }, options).Columns.Select(p => (p.Name, p.Text))
+            .Should().Equal(("RawOrderId", "7"), ("OrderId", "7"));
+    }
+
+    [Fact]
+    public void Code_column_that_cannot_be_read_is_shown_as_text()
+    {
+        var options = Options(b => b.RegisterColumnsInfo<ThrowingCodeModel>("a"));
+
+        Row(new ThrowingCodeModel(), options).Columns.Should().ContainSingle()
+            .Which.Should().Match<LogPropertyModel>(p => p.Kind == LogPropertyKind.Text && p.Text == "(could not be read)");
+    }
+
+    [Fact]
     public void Static_and_indexed_properties_are_omitted()
     {
         var options = Options(b => b.RegisterColumnsInfo<StaticModel>("a"));
@@ -555,6 +575,18 @@ public class LogTableModelBuilderTest
         public Unserializable Odd { get; set; }
 
         public double Number { get; set; }
+    }
+
+    private class ComputedModel : LogModel
+    {
+        public string RawOrderId { get; set; } = string.Empty;
+
+        public int OrderId => int.Parse(RawOrderId);
+    }
+
+    private class ThrowingCodeModel : LogModel
+    {
+        [CodeColumn(CodeType.Json)] public string Payload => throw new InvalidOperationException("no value");
     }
 
     private class Unserializable
