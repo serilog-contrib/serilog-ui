@@ -37,6 +37,7 @@ namespace Sqlite.Tests.Extensions
 
             var provider = scope.ServiceProvider.GetService<IDataProvider>();
             provider.Should().NotBeNull().And.BeOfType<SqliteDataProvider>();
+            provider!.Name.Should().Be("SQLite.main.my-table");
         }
 
         [Fact]

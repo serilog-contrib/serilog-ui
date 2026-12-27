@@ -26,3 +26,5 @@ Older versions are on the [releases page](https://github.com/serilog-contrib/ser
   `Serilog.UI.RavenDbProvider` and `Serilog.UI.SqliteProvider` 5.0.0-preview.1
 - `Serilog.UI.SqliteProvider` now brings in the native SQLite library. Without it, an app on .NET 11 that also uses
   `Serilog.Sinks.SQLite` 7 stopped at startup.
+- `Serilog.UI.SqliteProvider`: the default name of a source is now `SQLite.main.Logs`. It was `SQLite.ununsed.Logs`. Saved
+  links that contain the old name no longer find the source.
