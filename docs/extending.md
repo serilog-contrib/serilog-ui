@@ -48,8 +48,6 @@ builder.Services.AddSerilogUi(options => options
 | PostgreSQL | `PostgresLogModel` | `UseNpgSql<T>` |
 | MariaDB | `MySqlLogModel` | `UseMariaDbServer<T>` |
 
-The sample [WebApi](../samples/WebApi) uses extra columns.
-
 ## A filter of your own
 
 Implement `IUiAuthorizationFilter`, or `IUiAsyncAuthorizationFilter` when you have to wait for something:

@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/samples/">
-    <Project Path="samples/WebApi/WebApi.csproj" />
     <Project Path="samples/WebApp/WebApp.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">

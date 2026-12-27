@@ -1,42 +1,52 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
-        <LangVersion>latest</LangVersion>
+        <IsPackable>false</IsPackable>
     </PropertyGroup>
 
     <ItemGroup>
         <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"/>
     </ItemGroup>
 
+    <!-- Serilog UI. In your own app, use the packages: Serilog.UI and a provider, such as Serilog.UI.PostgreSqlProvider -->
     <ItemGroup>
-        <PackageReference Include="EphemeralMongo" Version="3.2.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1"/>
-        <PackageReference Include="Serilog.Sinks.MongoDB" Version="7.2.0" />
-        <PackageReference Include="Serilog.AspNetCore" Version="10.0.0"/>
-        <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.1"/>
-    </ItemGroup>
-
-    <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*"/>
-    </ItemGroup>
-    <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.*"/>
-    </ItemGroup>
-
-    <!-- Serilog UI packages  -->
-    <ItemGroup>
-        <!-- comment/uncomment to directly reference Nuget release
-        <PackageReference Include="Serilog.UI" Version="5.0.0-preview.1"/>
-        <PackageReference Include="Serilog.UI.MongoDbProvider" Version="5.1.0-preview.1"/>
-        -->
-
-        <!-- comment/uncomment to directly reference solution projects -->
         <ProjectReference Include="..\..\src\Serilog.Ui.Core\Serilog.Ui.Core.csproj"/>
-        <ProjectReference Include="..\..\src\Serilog.Ui.MongoDbProvider\Serilog.Ui.MongoDbProvider.csproj"/>
         <ProjectReference Include="..\..\src\Serilog.Ui.Web\Serilog.Ui.Web.csproj"/>
-        <!--  -->
+        <ProjectReference Include="..\..\src\Serilog.Ui.ElasticSearchProvider\Serilog.Ui.ElasticSearchProvider.csproj"/>
+        <ProjectReference Include="..\..\src\Serilog.Ui.MongoDbProvider\Serilog.Ui.MongoDbProvider.csproj"/>
+        <ProjectReference Include="..\..\src\Serilog.Ui.MsSqlServerProvider\Serilog.Ui.MsSqlServerProvider.csproj"/>
+        <ProjectReference Include="..\..\src\Serilog.Ui.MySqlProvider\Serilog.Ui.MySqlProvider.csproj"/>
+        <ProjectReference Include="..\..\src\Serilog.Ui.PostgreSqlProvider\Serilog.Ui.PostgreSqlProvider.csproj"/>
+        <ProjectReference Include="..\..\src\Serilog.Ui.RavenDbProvider\Serilog.Ui.RavenDbProvider.csproj"/>
+        <ProjectReference Include="..\..\src\Serilog.Ui.SqliteDataProvider\Serilog.Ui.SqliteDataProvider.csproj"/>
+    </ItemGroup>
+
+    <!-- The sinks that write the logs -->
+    <ItemGroup>
+        <PackageReference Include="Serilog.AspNetCore" Version="10.0.0"/>
+        <!-- not version 10: it brings in Serilog.Sinks.PeriodicBatching 4, which breaks the MariaDB and RavenDB sinks -->
+        <PackageReference Include="Serilog.Sinks.Elasticsearch" Version="9.0.3"/>
+        <PackageReference Include="Serilog.Sinks.MariaDB" Version="1.0.1"/>
+        <PackageReference Include="Serilog.Sinks.MongoDB" Version="7.2.0"/>
+        <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="10.0.0"/>
+        <PackageReference Include="Serilog.Sinks.MySQL" Version="6.1.0"/>
+        <PackageReference Include="Serilog.Sinks.Postgresql.Alternative" Version="4.3.0"/>
+        <PackageReference Include="Serilog.Sinks.RavenDB" Version="3.0.0"/>
+        <PackageReference Include="Serilog.Sinks.SQLite" Version="7.0.0"/>
+    </ItemGroup>
+
+    <!-- Only for the sample: starts the databases in Docker -->
+    <ItemGroup>
+        <PackageReference Include="Testcontainers" Version="4.15.0"/>
+        <PackageReference Include="Testcontainers.MariaDb" Version="4.15.0"/>
+        <PackageReference Include="Testcontainers.MongoDb" Version="4.15.0"/>
+        <PackageReference Include="Testcontainers.MsSql" Version="4.15.0"/>
+        <PackageReference Include="Testcontainers.MySql" Version="4.15.0"/>
+        <PackageReference Include="Testcontainers.PostgreSql" Version="4.15.0"/>
+        <PackageReference Include="Testcontainers.RavenDb" Version="4.15.0"/>
     </ItemGroup>
 
 </Project>

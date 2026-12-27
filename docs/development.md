@@ -16,7 +16,7 @@
 | `src/Serilog.Ui.Web/src` | The React UI |
 | `src/Serilog.Ui.*Provider` | One package for each provider |
 | `tests` | A test project for each package, and `Serilog.Ui.Common.Tests` with the tests that all providers share |
-| `samples` | Two apps to try your changes in |
+| `samples` | An app to try your changes in |
 | `.github/packages.json` | The list of packages that CI tests and publishes |
 
 ## Build and test
@@ -63,18 +63,27 @@ yarn install
 Without `yarn build`, an app that uses your local build answers with an error in place of the React page. The Razor UI
 needs no build step.
 
-## Samples
+## Sample
 
-`WebApp` starts its own MongoDB and needs no setup:
+`samples/WebApp` is a small app with all providers. It uses PostgreSQL, and starts it in Docker:
 
 ```powershell
-dotnet run --project samples/WebApp -f net10.0 --launch-profile WebApp -- --SerilogUi:UseRazorUi=true
+dotnet run --project samples/WebApp
 ```
 
-Open `/serilog-ui/`, choose Authorize, and paste the token from `/api/user`. Leave the last part of the command out for
-the React UI.
+Open <http://localhost:5103/serilog-ui/>. To write more logs, open `/write-logs`.
 
-`WebApi` starts SQL Server in Docker, and shows extra columns. Its page is at `/my-test/`.
+To try another provider, set its `Enabled` to `true` in `appsettings.json`, or do it for one run:
+
+```powershell
+dotnet run --project samples/WebApp -- --Providers:PostgreSql:Enabled=false --Providers:Sqlite:Enabled=true
+```
+
+SQLite needs no Docker. To use a database of your own, fill in its `ConnectionString`. With several providers, the page
+has a menu to switch between them.
+
+`Program.cs` also shows other ways to configure Serilog UI, as comments: filters, the address, how users log in, and your
+own CSS and JavaScript.
 
 ## Add a package
 

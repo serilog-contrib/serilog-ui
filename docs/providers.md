@@ -19,6 +19,9 @@ Every method is called inside `AddSerilogUi`. The methods are in the namespace
 `Serilog.Ui.SqliteDataProvider.Extensions`. The shared options, such as `WithConnectionString`, are in
 `Serilog.Ui.Core.Extensions`. A missing required option stops the app at startup with an exception.
 
+The MariaDB sink 1.0.1 and the RavenDB sink 3.0.0 fail to start in an app that also has the Elasticsearch sink 10,
+because that one brings in `Serilog.Sinks.PeriodicBatching` 4. Use the Elasticsearch sink 9.0.3 in such an app.
+
 ## SQL Server
 
 ```csharp
